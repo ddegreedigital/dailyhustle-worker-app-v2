@@ -1,0 +1,29 @@
+{
+  "packageId": "fun.dailyhustle.app",
+  "host": "app.dailyhustle.fun",
+  "name": "DailyHustle",
+  "launcherName": "DailyHustle",
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#C62828",
+  "navigationColor": "#FFFFFF",
+  "navigationColorDark": "#141012",
+  "backgroundColor": "#FFFFFF",
+  "enableNotifications": true,
+  "startUrl": "/?source=play",
+  "iconUrl": "https://app.dailyhustle.fun/icons/icon-512.png",
+  "maskableIconUrl": "https://app.dailyhustle.fun/icons/maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": { "path": "./android.keystore", "alias": "dailyhustle" },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    { "name": "Tasks", "shortName": "Tasks", "url": "/dashboard/tasks", "icons": [{ "src": "https://app.dailyhustle.fun/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Wallet", "shortName": "Wallet", "url": "/dashboard/wallet", "icons": [{ "src": "https://app.dailyhustle.fun/icons/icon-192.png", "sizes": "192x192" }] }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://app.dailyhustle.fun/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "minSdkVersion": 21
+}
