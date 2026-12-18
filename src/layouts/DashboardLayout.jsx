@@ -2,6 +2,14 @@ import React, { useState, useEffect } from "react";
 import Sidebar from "../components/Navigation/Sidebar";
 import Header from "../components/Navigation/Header";
 import { Outlet, useLocation } from "react-router-dom";
+import BackBar from "../components/common/BackBar";
+
+// Pages with their own Back (null), or where Back goes after a fresh open.
+const BACK_RULES = [
+  ["/dashboard/dashboard", null],
+  ["/dashboard/tasks/:taskId", null],
+  ["/dashboard/transactions", null],
+];
 import { useTheme } from "../hooks/useThemeContext";
 import { useAppData } from "../hooks/AppDataContext";
 // import "../styles/DailyHustleLayout.css"; // ensure this imports your CSS file!
@@ -43,6 +51,7 @@ export default function DashboardLayout() {
       {/* MAIN SECTION */}
       <main className="dashboard-main">
         <div className="dashboard-content">
+          <BackBar home="/dashboard" rules={BACK_RULES} />
           <Outlet />
         </div>
       </main>

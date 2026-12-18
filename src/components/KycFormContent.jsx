@@ -116,7 +116,7 @@ const KycFormContent = ({ onClose }) => {
             onClick={() => setAgreedToTerms(true)}
             disabled={!agreedToTerms}
             style={{
-              backgroundColor: '#e53e3e',
+              backgroundColor: '#c62828',
               color: 'white',
               border: 'none',
               padding: '0.75rem 1.5rem',
@@ -204,7 +204,7 @@ const KycFormContent = ({ onClose }) => {
             className="btn w-100" 
             disabled={loading}
             style={{
-              backgroundColor: '#e53e3e',
+              backgroundColor: '#c62828',
               color: 'white',
               border: 'none',
               padding: '0.875rem',

@@ -1,0 +1,78 @@
+/* DailyHustle design tokens (shared by the worker, employer and admin apps).
+ * Loaded last so it wins. Standards: WCAG 2.2 AA (contrast 4.5:1 for text,
+ * 3:1 for large text and controls; 24px minimum targets), 44px touch targets
+ * on phones (Apple HIG / Material), 16px form text on phones (stops iOS zoom),
+ * body line height 1.5, nothing under 12px. */
+:root {
+  /* Brand red: #C62828 passes 4.5:1 for white text on red and red text on white. */
+  --dh-red: #c62828;
+  --dh-red-hover: #b71c1c;
+  --dh-red-soft: #fdecec;
+  --primary-color: #c62828;
+  --dh-ink: #1f2328;
+  --dh-muted: #5f6670;           /* 5.6:1 on white, 5.3:1 on #f8f9fa */
+  --dh-line: #dfe3e8;
+  --bs-primary: #c62828; --bs-primary-rgb: 198, 40, 40;
+  --bs-danger: #c62828; --bs-danger-rgb: 198, 40, 40;
+  --bs-link-color: #b71c1c; --bs-link-color-rgb: 183, 28, 28; --bs-link-hover-color: #8e1515;
+  --bs-secondary-color: #5f6670;
+  --bs-body-line-height: 1.55;
+  /* Type scale (1.2 ratio), spacing scale (4px base) */
+  --fs-xs: 0.75rem; --fs-sm: 0.875rem; --fs-base: 1rem; --fs-md: 1.125rem; --fs-lg: 1.25rem; --fs-xl: 1.5rem; --fs-2xl: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+}
+html { font-size: 16px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { line-height: 1.55; color: var(--dh-ink); text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+h1, .h1 { font-size: var(--fs-2xl); line-height: 1.2; letter-spacing: -0.01em; font-weight: 700; }
+h2, .h2 { font-size: var(--fs-xl); line-height: 1.25; font-weight: 700; }
+h3, .h3 { font-size: var(--fs-lg); line-height: 1.3; font-weight: 600; }
+h4, .h4 { font-size: var(--fs-md); line-height: 1.35; font-weight: 600; }
+h5, .h5, h6, .h6 { line-height: 1.4; font-weight: 600; }
+h6, .h6 { font-size: var(--fs-base); }
+p, li, dd, td { line-height: 1.55; }
+small, .small { font-size: var(--fs-sm); }
+.badge { font-size: max(12px, 0.75em); font-weight: 600; letter-spacing: 0.01em; line-height: 1.3; }
+.form-text, .card-subtitle { font-size: max(12.5px, 0.8125rem); }
+/* Muted text that still passes contrast on white and light grey */
+.text-muted, .text-secondary, .text-body-secondary { color: var(--dh-muted) !important; }
+.opacity-75 { opacity: 0.85 !important; }
+/* Brand red everywhere Bootstrap uses its own primary/danger */
+.btn-primary, .btn-danger { --bs-btn-bg: #c62828; --bs-btn-border-color: #c62828; --bs-btn-hover-bg: #b71c1c; --bs-btn-hover-border-color: #b71c1c; --bs-btn-active-bg: #a01818; --bs-btn-active-border-color: #a01818; --bs-btn-disabled-bg: #c62828; --bs-btn-disabled-border-color: #c62828; --bs-btn-color: #fff; --bs-btn-hover-color: #fff; }
+.btn-outline-primary, .btn-outline-danger { --bs-btn-color: #b71c1c; --bs-btn-border-color: #c62828; --bs-btn-hover-bg: #c62828; --bs-btn-hover-border-color: #c62828; --bs-btn-hover-color: #fff; --bs-btn-active-bg: #b71c1c; }
+.btn-success { --bs-btn-bg: #157347; --bs-btn-border-color: #157347; --bs-btn-hover-bg: #105c38; --bs-btn-hover-border-color: #105c38; }
+.btn-warning { --bs-btn-color: #1f2328; }
+.btn-link { --bs-btn-color: #b71c1c; --bs-btn-hover-color: #8e1515; }
+.text-danger, .text-primary { color: #b71c1c !important; }
+.text-success { color: #146c43 !important; }
+.text-warning { color: #8a5a00 !important; }
+.bg-danger, .text-bg-danger, .bg-primary, .text-bg-primary { background-color: #c62828 !important; color: #fff !important; }
+.text-bg-warning { color: #1f2328 !important; }
+.btn { font-weight: 600; letter-spacing: 0.01em; }
+.accordion-button { line-height: 1.4; }
+.form-check { min-height: 28px; padding-top: 2px; }
+.form-check-input { width: 1.15em; height: 1.15em; }
+.form-check-label { cursor: pointer; }
+:focus-visible { outline: 3px solid rgba(198, 40, 40, 0.55); outline-offset: 2px; }
+/* Phones: 44px controls, 16px form text (stops iPhone zoom on tap) */
+@media (max-width: 600px) {
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea, .form-control, .form-select { font-size: 16px !important; }
+  .form-control:not(textarea), .form-select, .btn:not(.btn-sm):not(.btn-link):not(.btn-close) { min-height: 44px; }
+  .btn-sm { min-height: 40px; }
+  .form-control-sm, .form-select-sm { min-height: 40px; }
+}
+/* Touch targets */
+.hamburger-btn, .mobile-menu-btn, .menu-toggle { min-width: 44px; min-height: 44px; }
+.dh-cat-link { min-height: 28px; }
+@media (max-width: 600px) { .dh-rte-bar button { min-width: 40px; min-height: 40px; } }
+/* Outline grey buttons (option chips) */
+.btn-outline-secondary { --bs-btn-color: #474e56; --bs-btn-border-color: #aab2bb; --bs-btn-hover-bg: #474e56; --bs-btn-hover-border-color: #474e56; --bs-btn-hover-color: #fff; --bs-btn-active-bg: #3a4047; }
+/* Small fixes found by the audit */
+.dh-backbar button { white-space: nowrap; flex-direction: row !important; line-height: 1.3; }
+.dh-backbar button span { display: inline !important; }
+.dh-cat-foot, .dh-cat-foot span { font-size: 0.875rem !important; line-height: 1.5; }
+.dh-jacket-btn { min-height: 44px; }
+@media (min-width: 601px) { .btn-sm, .btn-link { min-height: 32px; } }
+@media (max-width: 600px) { .btn-sm, .btn-link, .dh-cat-link { min-height: 40px; } }
+.form-check-label { padding-block: 2px; }
+/* Bigger tap area for stand-alone links without moving any text */
+a:not(.btn):not(.nav-link):not(.dropdown-item) { padding-block: 2px; }

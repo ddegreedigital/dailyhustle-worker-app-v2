@@ -76,14 +76,14 @@ export default function EditProofModal({ taskProof, show, onClose }) {
         src = res.data.data[0].src;
       }
 
-      const token = localStorage.getItem("userToken");
       const baseURL = import.meta.env.VITE_API_BASE_URL || "https://daily-hustle-backend-05mi.onrender.com/api/v1";
 
       const response = await fetch(`${baseURL}/tasks/resubmit`, {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`
+          "x-dh-app": "user"
         },
         body: JSON.stringify({
           task_id: taskProof._id,

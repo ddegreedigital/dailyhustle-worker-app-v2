@@ -7,7 +7,7 @@ import { claimBonus } from "../../services/services";
 const BALLOON_CONFIG = [
   { percent: "1%",  reward: 1000,  percentage: 1, color: "#FF6B6B", shade: "#c0392b", light: "#FFB3B3" },
   { percent: "3%",  reward: 3000,  percentage: 3, color: "#FFA502", shade: "#e67e22", light: "#FFD68A" },
-  { percent: "5%",  reward: 5000,  percentage: 5, color: "#e53e3e", shade: "#a93226", light: "#ff8a80" },
+  { percent: "5%",  reward: 5000,  percentage: 5, color: "#c62828", shade: "#a93226", light: "#ff8a80" },
   { percent: "10%", reward: 10000, percentage: 10, color: "#ff6a33", shade: "#e03e00", light: "#ffab91" },
 ];
 
@@ -120,7 +120,7 @@ export default function BalloonGame({ isDark, onDismiss }) {
           right: 18px;
           width: 34px; height: 34px;
           border-radius: 50%;
-          background: #e53e3e;
+          background: #c62828;
           border: 2px solid #fff;
           color: #fff;
           font-size: 1rem;
@@ -228,7 +228,7 @@ export default function BalloonGame({ isDark, onDismiss }) {
           box-shadow:
             0 32px 70px rgba(0,0,0,.3),
             0 0 0 5px #fff,
-            0 0 0 8px #e53e3e;
+            0 0 0 8px #c62828;
         }
 
         /* Banner ropes connecting to plane */
@@ -256,12 +256,12 @@ export default function BalloonGame({ isDark, onDismiss }) {
 
         .dh-modal-congrats {
           font-size: 1.8rem; font-weight: 900;
-          color: #e53e3e; margin-bottom: .2rem;
+          color: #c62828; margin-bottom: .2rem;
         }
 
         .dh-modal-amount {
           font-size: 4.8rem; font-weight: 900; line-height: 1.1;
-          background: linear-gradient(135deg, #e53e3e, #ff6a33);
+          background: linear-gradient(135deg, #c62828, #ff6a33);
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
           background-clip: text;
@@ -270,7 +270,7 @@ export default function BalloonGame({ isDark, onDismiss }) {
 
         .dh-modal-divider {
           width: 80px; height: 4px;
-          background: linear-gradient(90deg, #e53e3e, #ff6a33);
+          background: linear-gradient(90deg, #c62828, #ff6a33);
           border-radius: 2px;
           margin: 0 auto 1.5rem;
         }
@@ -309,7 +309,7 @@ export default function BalloonGame({ isDark, onDismiss }) {
         .dh-balloon-instruction .text {
           font-weight: 900;
           font-size: 1.5rem;
-          background: linear-gradient(135deg, #e53e3e, #ff6a33);
+          background: linear-gradient(135deg, #c62828, #ff6a33);
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
           background-clip: text;
@@ -345,7 +345,7 @@ export default function BalloonGame({ isDark, onDismiss }) {
 
         .dh-modal-cta {
           flex: 1;
-          background: linear-gradient(135deg, #e53e3e, #ff6a33);
+          background: linear-gradient(135deg, #c62828, #ff6a33);
           color: #fff; border: none;
           border-radius: 13px;
           padding: 1rem 1.2rem;
@@ -370,7 +370,7 @@ export default function BalloonGame({ isDark, onDismiss }) {
           cursor: pointer;
           transition: all .2s;
         }
-        .dh-modal-again:hover { border-color: #e53e3e; color: #e53e3e; }
+        .dh-modal-again:hover { border-color: #c62828; color: #c62828; }
 
         @media (max-width: 500px) {
           .dh-modal-amount { font-size: 3rem; }
@@ -459,7 +459,7 @@ export default function BalloonGame({ isDark, onDismiss }) {
             <div className="dh-plane-icon">✈️</div>
             <div className="dh-modal-card">
               {/* Confetti inside the card */}
-              {["#e53e3e","#ff6a33","#FFD700","#7BED9F","#70A1FF","#FF69B4","#fff"].map((c, i) => (
+              {["#c62828","#ff6a33","#FFD700","#7BED9F","#70A1FF","#FF69B4","#fff"].map((c, i) => (
                 <div key={i} className="dh-confetti-dot" style={{
                   left:  rand(5, 90) + "%",
                   top:   rand(0, 8)  + "%",

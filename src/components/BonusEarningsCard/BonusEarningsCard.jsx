@@ -7,11 +7,11 @@ export default function BonusEarningsCard({ isDark }) {
   useEffect(() => {
     const fetchBonusBalance = async () => {
       try {
-        const token = localStorage.getItem("userToken");
         const baseURL = import.meta.env.VITE_API_BASE_URL || "https://daily-hustle-backend-05mi.onrender.com/api/v1";
         
         const response = await fetch(`${baseURL}/users/me/bonus-balance`, {
-          headers: { Authorization: `Bearer ${token}` }
+          credentials: "include",
+          headers: { "x-dh-app": "user" }
         });
         
         if (response.ok) {

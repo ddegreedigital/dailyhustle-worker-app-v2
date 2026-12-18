@@ -148,7 +148,7 @@ export default function Sidebar() {
               key={link.name}
               end={link.path === "/dashboard"}
               style={({ isActive }) => ({
-                backgroundColor: isActive ? "#e53e3e" : "transparent",
+                backgroundColor: isActive ? "#c62828" : "transparent",
                 color: isActive ? "#fff" : isDark ? "#f8f9fa" : "#212529",
                 borderRadius: "10px",
                 padding: "8px 10px",
@@ -182,7 +182,7 @@ export default function Sidebar() {
                 position: 'relative',
                 width: '50px',
                 height: '24px',
-                background: isDark ? '#e53e3e' : '#e5e7eb',
+                background: isDark ? '#c62828' : '#e5e7eb',
                 borderRadius: '12px',
                 cursor: 'pointer',
                 transition: 'background 0.3s'
@@ -215,7 +215,7 @@ export default function Sidebar() {
               transition: 'all 0.3s ease-in-out'
             }}
             onMouseEnter={(e) => {
-              e.target.style.backgroundColor = '#e53e3e';
+              e.target.style.backgroundColor = '#c62828';
               e.target.style.color = '#fff';
             }}
             onMouseLeave={(e) => {

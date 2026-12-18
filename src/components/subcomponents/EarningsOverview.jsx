@@ -74,7 +74,7 @@ const EarningsOverview = () => {
           color: var(--text);
         }
         .eo-badge {
-          background: var(--dh-red, #e53e3e);
+          background: var(--dh-red, #c62828);
           color: #fff;
           font-size: 0.75rem;
           font-weight: 600;
@@ -112,7 +112,7 @@ const EarningsOverview = () => {
           color: #fff;
         }
         .eo-icon.total {
-          background: var(--dh-red, #e53e3e);
+          background: var(--dh-red, #c62828);
         }
         .eo-icon.month {
           background: #4caf50;

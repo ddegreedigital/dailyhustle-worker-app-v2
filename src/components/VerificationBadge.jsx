@@ -17,12 +17,12 @@ const VerificationBadge = ({
     worker: {
       icon: 'bi-person-check-fill',
       text: 'Verified Worker',
-      color: '#28a745'
+      color: '#146c43'
     },
     advertiser: {
       icon: 'bi-megaphone-fill', 
       text: 'Verified Advertiser',
-      color: '#007bff'
+      color: '#c62828'
     }
   };
 

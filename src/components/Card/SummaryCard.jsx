@@ -14,7 +14,7 @@ export default function SummaryCard({
 
   const cardBg = isDark ? "#1a1a1a" : "#fff";
   const textColor = isDark ? "#f8f9fa" : "#212529";
-  const labelColor = isDark ? "#adb5bd" : "#6c757d";
+  const labelColor = isDark ? "#adb5bd" : "#5f6670";
   const trendColor =
     trend?.direction === "up"
       ? "text-success"

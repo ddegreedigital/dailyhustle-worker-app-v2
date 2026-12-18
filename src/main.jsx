@@ -20,6 +20,7 @@ import "bootstrap-icons/font/bootstrap-icons.css";
 import "@fortawesome/fontawesome-free/css/all.min.css"; // ← Font Awesome import
 import "./index.css";
 import "./App.css";
+import "./styles/searchback.css";
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -72,3 +73,4 @@ ReactDOM.createRoot(document.getElementById("root")).render(
 );
 
 import "./pwa.js";
+import "./styles/tokens.css";

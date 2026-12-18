@@ -20,10 +20,10 @@ export default function UpdateTaskModal({ task, show, onClose, onApply }) {
 
   const { theme } = useTheme();
   const isDark = theme === "dark";
-  const primary = "#e63946";
+  const primary = "#c62828";
   const cardBg = isDark ? "#1c1c1e" : "#fff";
   const textColor = isDark ? "#f8f9fa" : "#212529";
-  const muted = isDark ? "#adb5bd" : "#6c757d";
+  const muted = isDark ? "#adb5bd" : "#5f6670";
 
   useEffect(() => {
     if (task) {
@@ -158,7 +158,7 @@ export default function UpdateTaskModal({ task, show, onClose, onApply }) {
               >
                 Payout
               </p>
-              <span className="fw-bold" style={{ color: "#28a745" }}>
+              <span className="fw-bold" style={{ color: "#146c43" }}>
                 ₦{task.payout.toLocaleString()}
               </span>
             </div>
@@ -264,7 +264,7 @@ export default function UpdateTaskModal({ task, show, onClose, onApply }) {
                   className="form-control border-0 bg-transparent text-center"
                   required
                 />
-                <small style={{ color: image ? "#28a745" : "red" }}>
+                <small style={{ color: image ? "#146c43" : "red" }}>
                   {image ? `✅ ${image.name}` : "Upload screenshot *REQUIRED*"}
                 </small>
               </div>

@@ -24,7 +24,7 @@ export default function Notifications() {
   const cardBg = isDark ? "#1c1c1e" : "#ffffff";
   const containerBg = isDark ? "#121212" : "#f8f9fa";
   const textColor = isDark ? "#f8f9fa" : "#212529";
-  const labelColor = isDark ? "#adb5bd" : "#6c757d";
+  const labelColor = isDark ? "#adb5bd" : "#5f6670";
 
   // Get notifications from userData
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -128,12 +128,12 @@ export default function Notifications() {
   const getTypeConfig = (type) => {
     const configs = {
       success: { color: "#198754", icon: "bi-check-circle-fill" },
-      error: { color: "#e53e3e", icon: "bi-x-circle-fill" },
-      info: { color: "#0d6efd", icon: "bi-info-circle-fill" },
-      warning: { color: "#ffc107", icon: "bi-exclamation-triangle-fill" },
+      error: { color: "#c62828", icon: "bi-x-circle-fill" },
+      info: { color: "#c62828", icon: "bi-info-circle-fill" },
+      warning: { color: "#8a5a00", icon: "bi-exclamation-triangle-fill" },
       login: { color: "#198754", icon: "bi-box-arrow-in-right" },
-      kyc: { color: "#17a2b8", icon: "bi-shield-check" },
-      default: { color: "#6c757d", icon: "bi-bell-fill" },
+      kyc: { color: "#0b6e7f", icon: "bi-shield-check" },
+      default: { color: "#5f6670", icon: "bi-bell-fill" },
     };
     return configs[type] || configs.default;
   };

@@ -45,7 +45,7 @@ const LoadingSpinner = ({
               width: spinnerSize,
               height: spinnerSize,
               borderRadius: '50%',
-              background: '#e53e3e',
+              background: '#c62828',
               animation: 'pulse 1.5s ease-in-out infinite'
             }}
           />
@@ -58,7 +58,7 @@ const LoadingSpinner = ({
               width: spinnerSize,
               height: spinnerSize,
               border: `3px solid ${isDark ? '#2a2a2a' : '#e5e7eb'}`,
-              borderTop: '3px solid #e53e3e',
+              borderTop: '3px solid #c62828',
               borderRadius: '50%',
               animation: 'spin 1s linear infinite'
             }}
@@ -75,7 +75,7 @@ const LoadingSpinner = ({
                   width: size === 'small' ? '8px' : size === 'large' ? '16px' : '12px',
                   height: size === 'small' ? '8px' : size === 'large' ? '16px' : '12px',
                   borderRadius: '50%',
-                  background: '#e53e3e',
+                  background: '#c62828',
                   animation: `bounce 1.4s ease-in-out infinite both`,
                   animationDelay: `${i * 0.16}s`
                 }}
@@ -95,7 +95,7 @@ const LoadingSpinner = ({
                   width: size === 'small' ? '6px' : size === 'large' ? '12px' : '8px',
                   height: size === 'small' ? '6px' : size === 'large' ? '12px' : '8px',
                   borderRadius: '50%',
-                  background: '#e53e3e',
+                  background: '#c62828',
                   animation: `dotFlashing 1.4s infinite linear alternate`,
                   animationDelay: `${i * 0.2}s`
                 }}

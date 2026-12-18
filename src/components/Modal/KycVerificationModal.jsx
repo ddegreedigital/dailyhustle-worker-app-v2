@@ -16,10 +16,10 @@ export default function KycVerificationModal({ show, onHide }) {
   const isDark = theme === "dark";
   const cardBg = isDark ? "#1c1c1e" : "#ffffff";
   const textColor = isDark ? "#f8f9fa" : "#212529";
-  const labelColor = isDark ? "#adb5bd" : "#6c757d";
-  const buttonBg = "#28a745";
+  const labelColor = isDark ? "#adb5bd" : "#5f6670";
+  const buttonBg = "#146c43";
   const buttonText = "#ffffff";
-  const primary = "#e63946";
+  const primary = "#c62828";
 
   // Check if KYC is already verified
   const isKycVerified = userData?.kyc?.status === "verified";

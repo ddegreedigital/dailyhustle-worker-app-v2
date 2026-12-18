@@ -7,10 +7,10 @@ export default function ModalMyTask({ task, show, onClose }) {
   const [copySuccess, setCopySuccess] = useState(false);
   const isDark = theme === "dark";
 
-  const primary = "#e63946";
+  const primary = "#c62828";
   const cardBg = isDark ? "#1c1c1e" : "#ffffff";
   const textColor = isDark ? "#f8f9fa" : "#212529";
-  const labelColor = isDark ? "#adb5bd" : "#6c757d";
+  const labelColor = isDark ? "#adb5bd" : "#5f6670";
 
   if (!task) return null;
 

@@ -76,7 +76,7 @@ const KycModal = ({ show, onClose }) => {
           left: 0;
           right: 0;
           height: 4px;
-          background: linear-gradient(90deg, #e53e3e, #ff7043);
+          background: linear-gradient(90deg, #c62828, #ff7043);
         }
 
         .kyc-modal-content {
@@ -93,7 +93,7 @@ const KycModal = ({ show, onClose }) => {
         .kyc-icon {
           width: 80px;
           height: 80px;
-          background: linear-gradient(135deg, #e53e3e, #ff7043);
+          background: linear-gradient(135deg, #c62828, #ff7043);
           border-radius: 50%;
           display: flex;
           align-items: center;
@@ -112,7 +112,7 @@ const KycModal = ({ show, onClose }) => {
           transform: translate(-50%, -50%);
           width: 80px;
           height: 80px;
-          border: 3px solid #e53e3e;
+          border: 3px solid #c62828;
           border-radius: 50%;
           animation: pulse 2s infinite;
           opacity: 0.6;
@@ -153,7 +153,7 @@ const KycModal = ({ show, onClose }) => {
 
         .kyc-btn-secondary {
           background: ${isDark ? '#333' : '#e9ecef'};
-          color: ${isDark ? '#aaa' : '#6c757d'};
+          color: ${isDark ? '#aaa' : '#5f6670'};
         }
 
         .kyc-btn-secondary:hover {
@@ -162,7 +162,7 @@ const KycModal = ({ show, onClose }) => {
         }
 
         .kyc-btn-primary {
-          background: linear-gradient(135deg, #e53e3e, #ff7043);
+          background: linear-gradient(135deg, #c62828, #ff7043);
           color: white;
           box-shadow: 0 4px 15px rgba(255, 87, 34, 0.3);
         }

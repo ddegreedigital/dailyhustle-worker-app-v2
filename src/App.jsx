@@ -1,31 +1,32 @@
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import "react-toastify/dist/ReactToastify.css";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
-import Dashboard from "./pages/Dashboard/Dashboard";
-import Tasks from "./pages/Tasks/Tasks";
-import TaskDetails from "./pages/Tasks/TaskDetails";
-import Wallet from "./pages/Wallet/Wallet";
-import Stats from "./pages/Stats/Stats";
-import Portfolio from "./pages/Portfolio/Portfolio";
-import Referrals from "./pages/Referrals/Referrals";
-import Leaderboard from "./pages/Leaderboard/Leaderboard";
-import Notifications from "./pages/Notification/Notifications";
-import Transactions from "./pages/Transactions/Transactions";
-import Support from "./pages/Support/Support";
-import Settings from "./pages/Settings/Settings";
-import Layout from "./layouts/DashboardLayout";
 import { ToastContainer, toast } from "react-toastify";
-import Login from "./pages/auth/Login/login";
-import Signup from "./pages/auth/Signup/signup";
-import Onboarding from "./pages/auth/Onboarding/onboarding";
-import KYCForm from "./pages/auth/Kyc/kyc";
-import ForgotPassword from "./pages/auth/ForgotPassword/forgotPassword";
-import Landing from "./pages/Landing/Landing";
 import { useAppData } from "./hooks/AppDataContext";
 import KycModal from "./components/Modal/KycModal";
 import LoadingSpinner from "./components/LoadingSpinner/LoadingSpinner";
 import { useTheme } from "./hooks/useThemeContext";
-import LegalPage from "./pages/Legal/LegalPage";
+
+const Dashboard = lazy(() => import("./pages/Dashboard/Dashboard"));
+const Tasks = lazy(() => import("./pages/Tasks/Tasks"));
+const TaskDetails = lazy(() => import("./pages/Tasks/TaskDetails"));
+const Wallet = lazy(() => import("./pages/Wallet/Wallet"));
+const Stats = lazy(() => import("./pages/Stats/Stats"));
+const Portfolio = lazy(() => import("./pages/Portfolio/Portfolio"));
+const Referrals = lazy(() => import("./pages/Referrals/Referrals"));
+const Leaderboard = lazy(() => import("./pages/Leaderboard/Leaderboard"));
+const Notifications = lazy(() => import("./pages/Notification/Notifications"));
+const Transactions = lazy(() => import("./pages/Transactions/Transactions"));
+const Support = lazy(() => import("./pages/Support/Support"));
+const Settings = lazy(() => import("./pages/Settings/Settings"));
+const Layout = lazy(() => import("./layouts/DashboardLayout"));
+const Login = lazy(() => import("./pages/auth/Login/login"));
+const Signup = lazy(() => import("./pages/auth/Signup/signup"));
+const Onboarding = lazy(() => import("./pages/auth/Onboarding/onboarding"));
+const KYCForm = lazy(() => import("./pages/auth/Kyc/kyc"));
+const ForgotPassword = lazy(() => import("./pages/auth/ForgotPassword/forgotPassword"));
+const Landing = lazy(() => import("./pages/Landing/Landing"));
+const LegalPage = lazy(() => import("./pages/Legal/LegalPage"));
 
 // Shareable special-task links look like /dashboard/tasks/<id>?ref=<workerId>.
 // The visitor may need to log in / sign up first, so remember the link and
@@ -97,8 +98,9 @@ function OnboardingProtectedRoute({ children }) {
           const response = await fetch(
             `${(import.meta.env.VITE_API_BASE_URL || "https://daily-hustle-backend-05mi.onrender.com/api/v1")}/users/me`,
             {
+              credentials: "include",
               headers: {
-                Authorization: `Bearer ${localStorage.getItem("userToken")}`,
+                "x-dh-app": "user",
               },
             },
           );
@@ -138,7 +140,16 @@ export default function App() {
   return (
     <>
       <TaskLinkCapture />
-      <Routes>
+      <Suspense
+        fallback={
+          <LoadingSpinner
+            fullScreen
+            message="Loading..."
+            variant="pulse"
+          />
+        }
+      >
+        <Routes>
         {/* Policies and terms, readable without logging in */}
         <Route path="/legal/:slug" element={<LegalPage />} />
         {/* Landing Page */}
@@ -195,6 +206,7 @@ export default function App() {
         <Route path="/kyc" element={<KYCForm />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
       </Routes>
+      </Suspense>
 
       <ToastContainer
         position="top-right"
@@ -223,7 +235,7 @@ export default function App() {
         }
 
         .Toastify__toast--success {
-          background: #28a745 !important;
+          background: #146c43 !important;
           color: white !important;
         }
 

@@ -198,7 +198,7 @@ const jacketStyles = `
   .dh-jacket-bar-fill {
     height: 100%;
     border-radius: 999px;
-    background: linear-gradient(90deg, #e53e3e, #ff6a33);
+    background: linear-gradient(90deg, #c62828, #ff6a33);
     transition: width 0.4s ease;
   }
   .dh-jacket.unlocked .dh-jacket-bar-fill {

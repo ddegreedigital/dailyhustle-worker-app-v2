@@ -113,7 +113,7 @@ export default function Header() {
       <div className="d-none d-md-flex align-items-center justify-content-end px-4 py-2 h-100 gap-3">
         {isVerified && (
           <div style={{
-            background: '#28a745',
+            background: '#146c43',
             color: 'white',
             padding: '4px 8px',
             borderRadius: '12px',
@@ -136,7 +136,7 @@ export default function Header() {
             height: "40px",
             objectFit: "cover",
             cursor: "pointer",
-            border: `2px solid ${isDark ? '#ffffff' : '#e53e3e'}`
+            border: `2px solid ${isDark ? '#ffffff' : '#c62828'}`
           }}
           onClick={() => navigate('/dashboard/settings')}
         />
@@ -298,7 +298,7 @@ export default function Header() {
                     position: 'relative',
                     width: '50px',
                     height: '24px',
-                    background: isDark ? '#e53e3e' : '#e5e7eb',
+                    background: isDark ? '#c62828' : '#e5e7eb',
                     borderRadius: '12px',
                     cursor: 'pointer',
                     transition: 'background 0.3s'

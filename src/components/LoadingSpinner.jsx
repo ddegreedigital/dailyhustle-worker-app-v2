@@ -25,7 +25,7 @@ export default function LoadingSpinner({ size = "md", text = "Loading..." }) {
 
         .spinner {
           border: 3px solid ${isDark ? "rgba(255, 255, 255, 0.1)" : "rgba(0, 0, 0, 0.1)"};
-          border-top: 3px solid #e53e3e;
+          border-top: 3px solid #c62828;
           border-radius: 50%;
           animation: spin 1s linear infinite;
         }

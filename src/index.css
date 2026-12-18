@@ -12,14 +12,14 @@
   --dh-sidebar-collapsed: 70px;
   --dh-header-height: 70px;
 
-  --dh-primary: #e53e3e;
+  --dh-primary: #c62828;
   --dh-secondary: #ff7043;
   --dh-accent: #ff8a65;
   --dh-success: #10b981;
   --dh-warning: #f59e0b;
-  --dh-danger: #ef4444;
+  --dh-danger: #c62828;
   --dh-muted: #6b7280;
-  --dh-red: #e53e3e;
+  --dh-red: #c62828;
   --dh-green: #10b981;
   --dh-blue: #3b82f6;
   --dh-yellow: #f59e0b;
@@ -30,7 +30,7 @@
   --dh-text: #1f2937;
   --dh-text-light: #ffffff;
   --dh-border: #e5e7eb;
-  --primary-color: #e53e3e;
+  --primary-color: #c62828;
 
   --transition-fast: all 0.3s ease-in-out;
 }
@@ -380,7 +380,7 @@ body.dark .table th, body.dh-dark .table th, .dark-mode .table th {
 }
 
 .stat-item.pending { border-left: 4px solid #ffc107; }
-.stat-item.available { border-left: 4px solid #0dcaf0; }
+.stat-item.available { border-left: 4px solid #0b6e7f; }
 .stat-item.completed { border-left: 4px solid #198754; }
 
 .stat-item i { 
@@ -482,6 +482,13 @@ body.menu-open { overflow: hidden; }
     flex-direction: column;
     gap: 1rem;
     text-align: center;
+  }
+  /* Keep the top bar on one line (logo left, menu right). Stacked, it grew
+     to about 100px and covered the top of every page on phones. */
+  .dashboard-header .d-flex.justify-content-between {
+    flex-direction: row;
+    gap: 0.5rem;
+    text-align: left;
   }
 }
 

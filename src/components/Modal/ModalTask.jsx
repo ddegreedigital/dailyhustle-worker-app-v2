@@ -238,7 +238,7 @@ export default function ModalTask({ task, show, onClose, isAvailableTask = false
                 fontSize: 18,
                 borderRadius: "32px",
                 padding: "2px 12px",
-                background: "#6c757d",
+                background: "#5f6670",
                 border: "none",
               }}
               onClick={() => setShowAttachmentPopup(false)}
