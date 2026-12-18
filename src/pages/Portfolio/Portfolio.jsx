@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../../services/api";
+import SearchBox from "../../components/common/SearchBox";
+import { searchList } from "../../utils/search";
 
 /**
  * My portfolio: creative entries the worker chose to keep (private or
@@ -13,13 +15,14 @@ const BADGE = { "Top creative": "5 or more entries chosen", "Chosen creative": "
 export default function Portfolio() {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
   useEffect(() => {
     api.get("/tasks/creative/portfolio/me").then((r) => setData(r.data?.data)).catch((e) => setError(e?.response?.data?.message || "Couldn't load your portfolio."));
   }, []);
   const s = data?.stats;
   return (
     <div className="py-4 px-3">
-      <h2 className="fw-bold mb-1" style={{ color: "#c62828" }}>My portfolio</h2>
+      <h1 className="h2 fw-bold mb-1" style={{ color: "#c62828" }}>My portfolio</h1>
       <p className="text-muted">Your creative work: voice-overs, videos, photos, designs and writing you chose to keep. Employers see only what you make public, as watermarked previews, without the brief or brand name.</p>
       {error && <div className="alert alert-danger small" role="alert">{error}</div>}
       {!data && !error && <p>Loading…</p>}
@@ -36,8 +39,12 @@ export default function Portfolio() {
       )}
       {data && data.items.length === 0 && <p className="text-muted">Nothing kept yet. After a creative brief closes, open it under <Link to="/dashboard/tasks">Tasks</Link> and choose “Keep privately” or “Show in my public portfolio”.</p>}
       {data && data.items.length > 0 && (
+        <SearchBox value={query} onChange={setQuery} placeholder="Search your work" count={searchList(data.items, query).length} total={data.items.length} />
+      )}
+      {data && data.items.length > 0 && query && !searchList(data.items, query).length && <p className="text-muted">Nothing matches “{query}”.</p>}
+      {data && data.items.length > 0 && (
         <div className="row g-3">
-          {data.items.map((it) => (
+          {searchList(data.items, query).map((it) => (
             <div className="col-md-6 col-lg-4" key={it.id}>
               <div className="p-3 h-100 bg-white text-start" style={box}>
                 <div className="d-flex flex-row justify-content-between align-items-center gap-2 mb-2">

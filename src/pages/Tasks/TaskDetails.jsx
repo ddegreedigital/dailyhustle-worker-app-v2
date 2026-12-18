@@ -7,6 +7,8 @@ import ScreeningGate from "../../components/Screening/ScreeningGate";
 import safeHtml from "../../utils/safeHtml";
 import WorkPlayer from "./WorkPlayer";
 import BriefPage from "./BriefPage";
+import UgcJob from "./UgcJob";
+import api from "../../services/api";
 
 export default function TaskDetails() {
   const { theme } = useTheme();
@@ -40,6 +42,21 @@ export default function TaskDetails() {
     "bank account opening & app download (special)";
   // Any "(Special)" category can be submitted more than once by the same worker.
   const isSpecialTask = task?.category?.trim().toLowerCase().includes("special");
+  const isPolitical = task?.category === "Political Campaign";
+  // Polls and other workflows without a screenshot field don't ask for one.
+  const needsShot = !task?.workflow?.proof?.length || task.workflow.proof.some((f) => f.type === "shot");
+  const [locating, setLocating] = useState("");
+  // Location proof: read the phone's GPS now; the server checks it is inside a target area.
+  const checkLocation = (key) => {
+    if (!navigator.geolocation) return showNotification?.("This phone or browser can't share a location. Try another browser.", "error");
+    setLocating(key);
+    navigator.geolocation.getCurrentPosition(
+      (p) => { setLocating(""); setProofValues((v) => ({ ...v, [key]: `${p.coords.latitude},${p.coords.longitude},${p.coords.accuracy},${Date.now()}` })); },
+      (err) => { setLocating(""); showNotification?.(err.code === 1 ? "Allow location for DailyHustle in your browser settings, then try again." : "Couldn't get your location. Turn on GPS or step outside and try again.", "error"); },
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 },
+    );
+    return undefined;
+  };
 
   const isDark = theme === "dark";
   const bg = "var(--dh-bg-gradient)";
@@ -51,15 +68,8 @@ export default function TaskDetails() {
     const fetchTask = async () => {
       setLoading(true);
       try {
-        const token = localStorage.getItem("userToken");
-        const baseURL =
-          import.meta.env.VITE_API_BASE_URL ||
-          "https://daily-hustle-backend-05mi.onrender.com/api/v1";
-        const res = await fetch(`${baseURL}/tasks/${taskId}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const data = await res.json();
-        const taskData = data?.data || null;
+        const res = await api.get(`/tasks/${taskId}`);
+        const taskData = res.data?.data || null;
         setTask(taskData);
 
         // Check if user has already started this task
@@ -84,14 +94,14 @@ export default function TaskDetails() {
     if (task?.review_type?.toUpperCase() === "CLOSED") {
       const fetchReviewText = async () => {
         try {
-          const token = localStorage.getItem("userToken");
           const baseURL =
             import.meta.env.VITE_API_BASE_URL ||
             "https://daily-hustle-backend-05mi.onrender.com/api/v1";
           const res = await fetch(
             `${baseURL}/tasks/${taskId}/closed-review-option`,
             {
-              headers: { Authorization: `Bearer ${token}` },
+              credentials: "include",
+              headers: { "x-dh-app": "user" },
             },
           );
           const data = await res.json();
@@ -145,7 +155,7 @@ export default function TaskDetails() {
 
   const handleSubmitProof = async (e) => {
     e.preventDefault();
-    if (proofFiles.length === 0) {
+    if (proofFiles.length === 0 && needsShot) {
       showNotification?.("Please upload at least one proof image", "error");
       return;
     }
@@ -171,9 +181,8 @@ export default function TaskDetails() {
       // Upload all files in parallel
       const uploadResults = await Promise.all(proofFiles.map(f => uploadFile(f)));
       const srcs = uploadResults.map(r => r.data?.data?.[0]?.src).filter(Boolean);
-      if (!srcs.length) throw new Error("Upload failed — no URLs returned");
+      if (!srcs.length && needsShot) throw new Error("Upload failed — no URLs returned");
 
-      const token = localStorage.getItem("userToken");
       const baseURL = import.meta.env.VITE_API_BASE_URL || "https://daily-hustle-backend-05mi.onrender.com/api/v1";
 
       // Campaigns with a workflow get one value per proof field; older ones just the screenshots.
@@ -200,9 +209,10 @@ export default function TaskDetails() {
 
       const response = await fetch(`${baseURL}/tasks/start`, {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+          "x-dh-app": "user",
         },
         body: JSON.stringify(payload)
       });
@@ -256,6 +266,22 @@ export default function TaskDetails() {
         style={{ background: bg, color: text }}
       >
         <div className="text-center py-5">Task not found</div>
+      </div>
+    );
+  }
+
+  // UGC Creation: creators apply, are hired and deliver step by step.
+  if (task?.ugc?.template === "ugc") {
+    return (
+      <div className="container-fluid py-4 px-3 min-vh-100" style={{ background: bg, color: text }}>
+        <button type="button" className="btn btn-link text-decoration-none mb-3 px-0" onClick={() => navigate("/dashboard/tasks")} style={{ color: primary }}>← Back to Tasks</button>
+        <div className="card p-4 mb-3" style={{ background: cardBg, border: "none", borderRadius: "12px" }}>
+          <div className="small text-muted mb-1">UGC job · {task.sub_category}</div>
+          <h1 className="h4 fw-bold mb-0">{task.title}</h1>
+        </div>
+        <ScreeningGate taskId={taskId}>
+          <UgcJob task={task} notify={showNotification} />
+        </ScreeningGate>
       </div>
     );
   }
@@ -368,7 +394,7 @@ export default function TaskDetails() {
             </div>
 
             <div className="mb-4">
-              <h6 className="fw-bold mb-2">Instructions</h6>
+              <h2 className="h6 fw-bold mb-2">Instructions</h2>
               <div
                 className="p-3"
                 style={{
@@ -389,7 +415,7 @@ export default function TaskDetails() {
 
             {task.description && (
               <div className="mb-2">
-                <h6 className="fw-bold mb-2">Description</h6>
+                <h2 className="h6 fw-bold mb-2">Description</h2>
                 <div dangerouslySetInnerHTML={{ __html: safeHtml(task.description) }} />
               </div>
             )}
@@ -411,7 +437,7 @@ export default function TaskDetails() {
               const copy = async (t, what) => { try { await navigator.clipboard.writeText(t); showNotification?.(`${what} copied.`, "success"); } catch { showNotification?.(`Couldn't copy. Select the ${what.toLowerCase()} and copy it.`, "error"); } };
               return (
                 <div className="border border-danger-subtle rounded-3 p-3 mb-3" style={{ background: "rgba(211,42,29,0.04)" }} aria-label="How this task works">
-                  <h6 className="fw-bold mb-2">Share with your customers</h6>
+                  <h2 className="h6 fw-bold mb-2">Share with your customers</h2>
                   <div className="d-flex flex-wrap gap-2 align-items-center mb-2">
                     {b.referral_code ? (<>
                       <span className="small">Referral code</span>
@@ -478,9 +504,9 @@ export default function TaskDetails() {
                   border: "1px solid #ddd",
                 }}
               >
-                <h6 className="fw-bold mb-2" style={{ color: primary }}>
+                <h2 className="h6 fw-bold mb-2" style={{ color: primary }}>
                   ⚠️ Review Text
-                </h6>
+                </h2>
                 <p className="small mb-2">
                   Paste the text as it is on the job site.
                 </p>
@@ -524,17 +550,50 @@ export default function TaskDetails() {
             )}
 
             <div className="mb-4">
-              <h4 className="fw-bold mb-3" style={{ color: primary }}>
+              <h2 className="h4 fw-bold mb-3" style={{ color: primary }}>
                 🚨 Read Carefully & Submit
-              </h4>
-              <p className="small mb-3">Please kindly send the appropriate Screenshot of your submission and nice comment</p>
+              </h2>
+              <p className="small mb-3">{needsShot ? "Send the proof this job asks for: the screenshots and details below." : "Answer below and send. No screenshot is needed."}</p>
 
-              <h6 className="fw-bold mb-3">Submit Details To Proceed</h6>
+              <h2 className="h6 fw-bold mb-3">Submit Details To Proceed</h2>
               <p className="small text-danger mb-2">⚠️ Incomplete Submission = No Payment</p>
 
+              {isPolitical && task?.political && (
+                <div className="alert alert-warning small" role="note">
+                  <b>Political job</b> for the {task.political.election?.name} election. Every post must show: <b>{task.political.sponsor}</b>. Closes {new Date(task.political.cutoff_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}, 24 hours before polling day.
+                  {task.political.areas?.length > 0 && <> Do it inside: {task.political.areas.map((a) => a.name).join(", ")}.</>}
+                  <div className="mt-1">Never accept money for your vote or voter card, never share your PVC, and do nothing at a polling unit. Nobody else sees that you took part.</div>
+                </div>
+              )}
+              {task?.fmcg?.template === "fmcg" && (
+                <div className="alert alert-info small" role="note">
+                  <b>{task.fmcg.type}</b> for {task.fmcg.brand}: {(task.fmcg.products || []).join(", ")}.
+                  {(task.workflow?.proof || []).some((f) => f.type === "gps") && <> At the shop, press “Check my location” just before you send{task.fmcg.areas?.length ? <>, inside {task.fmcg.areas.map((a) => a.name).join(", ")}</> : null}. The employer sees the shop's area, not your exact position.</>}
+                  <div className="mt-1">Ask before taking photos, follow the shop's rules, and keep customers and staff out of your photos.{task.workflow?.repeat === "multi" ? " You can do this at more than one shop." : ""}</div>
+                </div>
+              )}
               {(task?.workflow?.proof || []).filter((f) => f.type !== "shot").map((f) => (
                 <div className="mb-3" key={f.key}>
-                  {f.type === "check" ? (
+                  {f.type === "gps" ? (
+                    <div>
+                      <div className="fw-bold mb-1">{f.label}</div>
+                      <button type="button" className="btn btn-outline-danger btn-sm" onClick={() => checkLocation(f.key)} disabled={locating === f.key}>
+                        <i className="bi bi-geo-alt me-1" aria-hidden="true" />{locating === f.key ? "Checking…" : proofValues[f.key] ? "Check my location again" : "Check my location"}
+                      </button>
+                      {proofValues[f.key] && <div className="small text-success mt-1" role="status">Location captured (about {Math.round(Number(String(proofValues[f.key]).split(",")[2]))} m accurate). Send within 15 minutes.</div>}
+                      <div className="form-text">Only the area and distance are shown to the employer. Your exact location is deleted 30 days after review.</div>
+                    </div>
+                  ) : f.type === "choice" ? (
+                    <fieldset>
+                      <legend className="fs-6 fw-bold mb-1">{f.label}</legend>
+                      {(f.options || []).map((o, i) => (
+                        <div className="form-check" key={o}>
+                          <input id={`pf-${f.key}-${i}`} type="radio" name={`pf-${f.key}`} className="form-check-input" checked={proofValues[f.key] === o} onChange={() => setProofValues({ ...proofValues, [f.key]: o })} />
+                          <label className="form-check-label" htmlFor={`pf-${f.key}-${i}`}>{o}</label>
+                        </div>
+                      ))}
+                    </fieldset>
+                  ) : f.type === "check" ? (
                     <div className="form-check">
                       <input id={`pf-${f.key}`} type="checkbox" className="form-check-input" checked={!!proofValues[f.key]} onChange={(e) => setProofValues({ ...proofValues, [f.key]: e.target.checked })} />
                       <label className="form-check-label" htmlFor={`pf-${f.key}`}>{f.label}{f.required ? "" : " (optional)"}</label>
@@ -557,7 +616,7 @@ export default function TaskDetails() {
                 </div>
               ))}
 
-              <div className="mb-3">
+              {needsShot && <div className="mb-3">
                 <label className="form-label fw-bold">Upload Screenshots</label>
                 <input
                   ref={fileInputRef}
@@ -611,7 +670,7 @@ export default function TaskDetails() {
                     {proofFiles.length} image{proofFiles.length > 1 ? "s" : ""} selected
                   </small>
                 )}
-              </div>
+              </div>}
 
               {/* Bank App Download extra fields */}
               {isAppDownload && (
@@ -619,13 +678,13 @@ export default function TaskDetails() {
                   className="p-3 mb-3 rounded-3"
                   style={{
                     background: isDark ? "#1e2a1e" : "#f0fff4",
-                    border: "1px solid #28a745"
+                    border: "1px solid #146c43"
                   }}
                 >
-                  <h6 className="fw-bold mb-3" style={{ color: "#28a745" }}>
+                  <h2 className="h6 fw-bold mb-3" style={{ color: "#146c43" }}>
                     <i className="bi bi-phone-fill me-2" />
                     App Download Details
-                  </h6>
+                  </h2>
                   <p className="small text-muted mb-3">
                     Since this is an Bank App Download (Special) task, please provide the bank account details linked to the app you downloaded.
                   </p>
@@ -697,11 +756,11 @@ export default function TaskDetails() {
                 </p>
                 <p>
                   After completing the work, submit the required proof
-                  immediately. Employers have 5 days to approve or reject your
+                  immediately. The reviewer has {task?.approval?.num_days || 3} days to approve or reject your
                   submission.
                 </p>
                 <p>
-                  If they do not respond within 5 days, the job will be
+                  If they do not respond within {task?.approval?.num_days || 3} days, the job will be
                   automatically approved. Incorrect submissions will result in
                   blacklisting and loss of access to future jobs.
                 </p>
@@ -748,7 +807,7 @@ export default function TaskDetails() {
                 onClick={handleSubmitProof}
                 disabled={
                   isSubmitting ||
-                  proofFiles.length === 0 ||
+                  (needsShot && proofFiles.length === 0) ||
                   !confirmChecked ||
                   (isAppDownload && (!accountName.trim() || !accountNumber.trim() || !amountDeposited.trim()))
                 }

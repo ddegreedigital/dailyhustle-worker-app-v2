@@ -20,6 +20,7 @@ import VerificationModal from "../../components/Modal/VerificationModal";
 import KycFormContent from "../../components/KycFormContent";
 import AlertsCard from "../../components/AlertsCard";
 import MyDataPanel from "../../components/MyDataPanel";
+import PoliticalConsent from "../../components/PoliticalConsent";
 
 export default function Settings() {
   const { theme, toggleTheme } = useTheme();
@@ -30,6 +31,7 @@ export default function Settings() {
     updateUserImageUrl,
     addNotification,
     recordTaskHistory,
+    logout: appLogout,
   } = useAppData();
   const navigate = useNavigate();
 
@@ -216,19 +218,12 @@ export default function Settings() {
     }
   };
 
-  const logout = () => {
+  const logout = async () => {
     if (window.confirm("Logout from Daily Hustle?")) {
       if (typeof recordTaskHistory === "function") {
         recordTaskHistory("session", "logout", "User logged out");
       }
-      toast.info("Logged out");
-      
-      // Clear all localStorage
-      localStorage.clear();
-      
-      // Clear sessionStorage
-      sessionStorage.clear();
-      
+      await appLogout();
       navigate("/");
     }
   };
@@ -243,7 +238,7 @@ export default function Settings() {
 
   const renderProfileTab = () => (
     <div>
-      <h5 className="mb-4 fw-bold" style={{ color: isDark ? "#f8f9fa" : "#333" }}>Basic Information - Updated</h5>
+      <h2 className="h5 mb-4 fw-bold" style={{ color: isDark ? "#f8f9fa" : "#333" }}>Basic Information</h2>
       
       <form onSubmit={handleSaveProfile}>
         <div className="row mb-4">
@@ -286,7 +281,7 @@ export default function Settings() {
                   width: 80,
                   height: 80,
                   objectFit: "cover",
-                  border: `3px solid #e53e3e`
+                  border: `3px solid #c62828`
                 }}
               />
               <button
@@ -298,7 +293,7 @@ export default function Settings() {
                   bottom: '-5px',
                   left: '50%',
                   transform: 'translateX(50%)',
-                  background: '#e53e3e',
+                  background: '#c62828',
                   color: 'white',
                   border: 'none',
                   borderRadius: '4px',
@@ -397,7 +392,7 @@ export default function Settings() {
             disabled={loading}
             className="btn"
             style={{
-              background: '#e53e3e',
+              background: '#c62828',
               color: 'white',
               border: 'none'
             }}
@@ -422,18 +417,18 @@ export default function Settings() {
         >
           <div className="d-flex justify-content-between align-items-center mb-3">
             <div>
-              <h6 className="fw-bold mb-1" style={{ color: isDark ? "#f8f9fa" : "#212529" }}>
+              <h3 className="h6 fw-bold mb-1" style={{ color: isDark ? "#f8f9fa" : "#212529" }}>
                 <i className="bi bi-shield-check me-2" />
                 KYC Verification
-              </h6>
-              <small style={{ color: userData.kyc?.is_approved ? '#28a745' : kycSubmitted ? "#ffc107" : "#ffc107" }}>
+              </h3>
+              <small style={{ color: userData.kyc?.is_approved ? '#146c43' : kycSubmitted ? "#ffc107" : "#ffc107" }}>
                 {userData.kyc?.is_approved ? "✓ KYC Completed" : kycSubmitted ? "KYC Under Review" : "Pending Verification"}
               </small>
             </div>
             <button
               className="btn fw-bold rounded-pill px-4"
               style={{
-                backgroundColor: userData.kyc?.is_approved ? '#28a745' : '#e53e3e',
+                backgroundColor: userData.kyc?.is_approved ? '#146c43' : '#c62828',
                 color: "#fff",
                 border: 'none',
                 filter: kycSubmitted && !kycVerified ? 'blur(2px)' : 'none',
@@ -475,13 +470,13 @@ export default function Settings() {
           onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setShowPw((v) => !v); } }}
         >
           <i className="bi bi-key fs-3 mb-3" style={{ color: primary }}></i>
-          <h6
-            className="fw-bold mb-2"
+          <h3
+            className="h6 fw-bold mb-2"
             style={{ color: isDark ? "#f8f9fa" : "#212529" }}
           >
             Change Password
-          </h6>
-          <small style={{ color: isDark ? "#adb5bd" : "#6c757d" }}>
+          </h3>
+          <small style={{ color: isDark ? "#adb5bd" : "#5f6670" }}>
             Update account password securely
           </small>
         </div>
@@ -497,15 +492,15 @@ export default function Settings() {
         >
           <i
             className="bi bi-box-arrow-right fs-3 mb-3"
-            style={{ color: "#e53e3e" }}
+            style={{ color: "#c62828" }}
           ></i>
-          <h6
-            className="fw-bold mb-2"
+          <h3
+            className="h6 fw-bold mb-2"
             style={{ color: isDark ? "#f8f9fa" : "#212529" }}
           >
             Logout
-          </h6>
-          <small style={{ color: isDark ? "#adb5bd" : "#6c757d" }}>
+          </h3>
+          <small style={{ color: isDark ? "#adb5bd" : "#5f6670" }}>
             Sign out from account
           </small>
         </div>
@@ -702,9 +697,9 @@ export default function Settings() {
     <div>
       <div className="mb-4">
         <div className="d-flex justify-content-between align-items-center mb-2">
-          <h5 className="fw-bold mb-0" style={{ color: isDark ? "#f8f9fa" : "#333" }}>
+          <h2 className="h5 fw-bold mb-0" style={{ color: isDark ? "#f8f9fa" : "#333" }}>
             Bank Details for Payments
-          </h5>
+          </h2>
           <button
             type="button"
             onClick={() => {
@@ -726,7 +721,7 @@ export default function Settings() {
       {/* Existing Bank Accounts */}
       {bankAccounts.length > 0 ? (
         <div className="mb-4">
-          <h6 className="fw-semibold mb-3" style={{ color: isDark ? "#f8f9fa" : "#333" }}>Your Bank Accounts</h6>
+          <h3 className="h6 fw-semibold mb-3" style={{ color: isDark ? "#f8f9fa" : "#333" }}>Your Bank Accounts</h3>
           {bankAccounts.map((account, index) => {
             const accountId = account._id || account.id || index;
             console.log('Rendering account:', account, 'with ID:', accountId);
@@ -738,14 +733,14 @@ export default function Settings() {
               <div className="card-body">
                 <div className="d-flex justify-content-between align-items-start">
                   <div>
-                    <h6 className="card-title mb-1" style={{ color: isDark ? "#f8f9fa" : "#333" }}>
+                    <h4 className="h6 card-title mb-1" style={{ color: isDark ? "#f8f9fa" : "#333" }}>
                       {account.bank_name}
                       {account.is_primary && <span className="badge bg-success ms-2">Primary</span>}
-                    </h6>
-                    <p className="card-text mb-1" style={{ color: isDark ? "#adb5bd" : "#6c757d" }}>
+                    </h4>
+                    <p className="card-text mb-1" style={{ color: isDark ? "#adb5bd" : "#5f6670" }}>
                       <strong>Account:</strong> {account.account_number}
                     </p>
-                    <p className="card-text mb-0" style={{ color: isDark ? "#adb5bd" : "#6c757d" }}>
+                    <p className="card-text mb-0" style={{ color: isDark ? "#adb5bd" : "#5f6670" }}>
                       <strong>Name:</strong> {account.account_name}
                     </p>
                   </div>
@@ -768,7 +763,7 @@ export default function Settings() {
       ) : (
         <div className="text-center py-5">
           <i className="bi bi-bank2 fs-1 text-muted mb-3 d-block"></i>
-          <h6 className="text-muted">No Bank Account Found</h6>
+          <p className="h6 text-muted">No Bank Account Found</p>
           <p className="text-muted small">You haven't added any bank accounts yet. Click "Add Bank Account" to get started.</p>
         </div>
       )}
@@ -816,9 +811,9 @@ export default function Settings() {
       {/* Add New Account Form */}
       {showAddForm && (
         <form onSubmit={handleSaveBankDetails}>
-          <h6 className="fw-semibold mb-3" style={{ color: isDark ? "#f8f9fa" : "#333" }}>
+          <h3 className="h6 fw-semibold mb-3" style={{ color: isDark ? "#f8f9fa" : "#333" }}>
             Add New Bank Account
-          </h6>
+          </h3>
           <div className="row g-3">
             <div className="col-md-6">
               <label className="form-label fw-semibold" style={{ color: isDark ? "#f8f9fa" : "#666" }}>
@@ -905,7 +900,7 @@ export default function Settings() {
               disabled={savingBankDetails}
               className="btn fw-bold px-4"
               style={{
-                background: '#e53e3e',
+                background: '#c62828',
                 color: 'white',
                 border: 'none'
               }}
@@ -941,7 +936,7 @@ export default function Settings() {
         border: `1px solid ${isDark ? '#333' : '#e9ecef'}`
       }}>
         <small className="text-muted">
-          <i className="bi bi-shield-check me-2" style={{ color: '#28a745' }}></i>
+          <i className="bi bi-shield-check me-2" style={{ color: '#146c43' }}></i>
           Your bank details are encrypted and securely stored. We only use this information to process your payments.
         </small>
       </div>
@@ -958,7 +953,7 @@ export default function Settings() {
       <style>
         {`
           .bank-select option:hover {
-            background-color: #e53e3e !important;
+            background-color: #c62828 !important;
             color: white !important;
           }
         `}
@@ -976,7 +971,7 @@ export default function Settings() {
           <h1 className="fw-bold mb-1" style={{ color: primary }}>
             Settings
           </h1>
-          <small style={{ color: isDark ? "#adb5bd" : "#6c757d" }}>
+          <small style={{ color: isDark ? "#adb5bd" : "#5f6670" }}>
             Manage your Daily Hustle account
           </small>
         </div>
@@ -992,6 +987,7 @@ export default function Settings() {
         </button>
       </div>
       <div className="card p-3 mb-3"><AlertsCard compact text="Turn on alerts for new tasks, approvals and payments on this phone." /></div>
+      <PoliticalConsent />
       <div className="card p-3 mb-3"><h2 className="h6 fw-bold">Your data</h2><MyDataPanel /></div>
       <div className="d-flex flex-wrap justify-content-center gap-2 mb-4">
         {tabs.map((tab) => (

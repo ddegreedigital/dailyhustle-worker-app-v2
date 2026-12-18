@@ -20,7 +20,7 @@ const Landing = () => {
           --muted: ${isDark ? "#aaa" : "#666"};
           --border: ${isDark ? "#2a2a2a" : "#e5e7eb"};
           --shadow: 0 8px 24px rgba(0, 0, 0, ${isDark ? "0.4" : "0.08"});
-          --dh-red: #e53e3e;
+          --dh-red: #c62828;
           --dh-red-hov: #e03e00;
           --dh-red-light: #ff6a33;
 
@@ -238,7 +238,7 @@ const Landing = () => {
         }
 
         .dh-plan-badge.free {
-          background: #6c757d;
+          background: #5f6670;
         }
 
         .dh-plan-badge.pro {
@@ -310,7 +310,7 @@ const Landing = () => {
           font-size: 1.05rem;
           cursor: pointer;
           border: none;
-          background: linear-gradient(135deg, #6c3de8, #e53e3e, #ffa502);
+          background: linear-gradient(135deg, #6c3de8, #c62828, #ffa502);
           background-size: 200% auto;
           color: #fff;
           box-shadow: 0 8px 32px rgba(108, 61, 232, 0.4);

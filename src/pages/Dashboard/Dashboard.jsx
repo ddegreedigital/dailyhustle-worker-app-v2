@@ -35,12 +35,12 @@ export default function Dashboard() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const token = localStorage.getItem("userToken");
         const baseURL = import.meta.env.VITE_API_BASE_URL || "https://daily-hustle-backend-05mi.onrender.com/api/v1";
         
         // Fetch task stats
         const taskStatsRes = await fetch(`${baseURL}/tasks/stats/users`, {
-          headers: { Authorization: `Bearer ${token}` }
+          credentials: "include",
+          headers: { "x-dh-app": "user" }
         });
         const taskStatsData = await taskStatsRes.json();
         if (taskStatsData?.data) {
@@ -53,7 +53,8 @@ export default function Dashboard() {
         
         // Fetch user profile
         const userRes = await fetch(`${baseURL}/users/me`, {
-          headers: { Authorization: `Bearer ${token}` }
+          credentials: "include",
+          headers: { "x-dh-app": "user" }
         });
         const userData = await userRes.json();
         if (userData?.data) {
@@ -152,7 +153,7 @@ export default function Dashboard() {
       {/* Global Styles with DH Red */}
       <style jsx>{`
         :root {
-          --dh-red: #e53e3e;
+          --dh-red: #c62828;
           --dh-red-hov: #e03e00;
           --dh-red-light: #ff6a33;
         }
@@ -161,7 +162,7 @@ export default function Dashboard() {
           --bg: ${isDark ? "#121212" : "#f8f9fa"};
           --card: ${isDark ? "#1c1c1e" : "#ffffff"};
           --text: ${isDark ? "#f8f9fa" : "#212529"};
-          --muted: ${isDark ? "#adb5bd" : "#6c757d"};
+          --muted: ${isDark ? "#adb5bd" : "#5f6670"};
           --border: ${isDark ? "#343a40" : "#dee2e6"};
           --shadow: 0 8px 24px rgba(0, 0, 0, ${isDark ? "0.3" : "0.1"});
 
@@ -177,7 +178,7 @@ export default function Dashboard() {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          background: #e53e3e;
+          background: #c62828;
           color: #fff;
           padding: 0.9rem 1.2rem;
           border-radius: 1rem;
@@ -432,7 +433,7 @@ export default function Dashboard() {
             <button 
               className="dh-btn"
               onClick={handleBalloonClick}
-              style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'linear-gradient(135deg, #e53e3e, #ff6a33)' }}
+              style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'linear-gradient(135deg, #c62828, #ff6a33)' }}
             >
               <span>🎈</span> Earn more bonus
             </button>
@@ -447,7 +448,7 @@ export default function Dashboard() {
         {/* Tasks Overview Header */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
           <i className="bi bi-briefcase-fill" style={{ color: 'var(--dh-red)', fontSize: '1.2rem' }}></i>
-          <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600 }}>Tasks Overview</h3>
+          <h2 className="h3" style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600 }}>Tasks Overview</h2>
         </div>
 
         {/* Task Cards */}
@@ -513,7 +514,7 @@ export default function Dashboard() {
         {/* Earnings Overview Header */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
           <i className="bi bi-graph-up-arrow" style={{ color: 'var(--dh-red)', fontSize: '1.2rem' }}></i>
-          <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600 }}>Earnings Overview</h3>
+          <h2 className="h3" style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600 }}>Earnings Overview</h2>
           <span style={{ background: 'var(--dh-red)', color: '#fff', fontSize: '0.75rem', fontWeight: 600, padding: '0.25rem 0.6rem', borderRadius: '0.8rem', marginLeft: 'auto' }}>This Month</span>
         </div>
 
@@ -561,7 +562,7 @@ export default function Dashboard() {
         {/* Task Categories & Rewards Header */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', margin: '2rem 0 1rem' }}>
           <i className="bi bi-tags-fill" style={{ color: 'var(--dh-red)', fontSize: '1.2rem' }}></i>
-          <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600 }}>Task Categories &amp; Rewards</h3>
+          <h2 className="h3" style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600 }}>Task Categories &amp; Rewards</h2>
           <span style={{ color: 'var(--muted)', fontSize: '0.8rem', marginLeft: 'auto' }}>What each task pays</span>
         </div>
 

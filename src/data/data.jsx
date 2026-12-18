@@ -8,7 +8,7 @@ export const DEFAULT_TASKS = [
     payout: 200,
     slots: 50,
     completedSlots: 12,
-    color: "#ffc107",
+    color: "#8a5a00",
     status: "Open",
     closed: false,
     description:
@@ -54,7 +54,7 @@ export const DEFAULT_TASKS = [
     payout: 300,
     slots: 100,
     completedSlots: 45,
-    color: "#e53e3e",
+    color: "#c62828",
     status: "Open",
     closed: false,
     description:
@@ -121,7 +121,7 @@ export const DEFAULT_TASKS = [
     payout: 250,
     slots: 60,
     completedSlots: 22,
-    color: "#0dcaf0",
+    color: "#0b6e7f",
     status: "Open",
     closed: false,
     description:
@@ -191,7 +191,7 @@ export const DEFAULT_TASKS = [
     payout: 400,
     slots: 20,
     completedSlots: 3,
-    color: "#e53e3e",
+    color: "#c62828",
     status: "Open",
     closed: true,
     description:

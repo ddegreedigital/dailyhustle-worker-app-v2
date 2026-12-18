@@ -1,11 +1,14 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useTheme } from "../../hooks/useThemeContext";
 import { getNotifications } from "../../services/services";
+import SearchBox from "../../components/common/SearchBox";
+import { searchList } from "../../utils/search";
 
 export default function Notifications() {
   const { theme } = useTheme();
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [query, setQuery] = useState("");
   const isDark = theme === "dark";
 
   useEffect(() => {
@@ -40,12 +43,15 @@ export default function Notifications() {
 
   return (
     <div className="min-vh-100 p-4" style={{ backgroundColor: isDark ? "#121212" : "#f8f9fa", color: isDark ? "#f8f9fa" : "#212529" }}>
-      <h2 className="fw-bold mb-4" style={{ color: "var(--dh-red)" }}>Notifications</h2>
+      <h1 className="h2 fw-bold mb-4" style={{ color: "var(--dh-red)" }}>Notifications</h1>
+      {notifications.length > 0 && (
+        <SearchBox value={query} onChange={setQuery} placeholder="Search notifications" count={searchList(notifications, query).length} total={notifications.length} />
+      )}
       
       <div className="card border-0" style={{ backgroundColor: isDark ? "#1c1c1e" : "#fff", boxShadow: "0 4px 6px rgba(0,0,0,0.1)" }}>
         <div className="card-header border-0 py-3" style={{ backgroundColor: isDark ? "#1c1c1e" : "#fff", borderBottom: `1px solid ${isDark ? "#333" : "#dee2e6"}` }}>
           <div className="d-flex align-items-center">
-            <h6 className="mb-0 fw-semibold">All Notifications</h6>
+            <h2 className="h6 mb-0 fw-semibold">All Notifications</h2>
             {unreadCount > 0 && (
               <span className="badge rounded-pill ms-2" style={{ backgroundColor: "var(--dh-red)", fontSize: "0.75rem" }}>
                 {unreadCount}
@@ -63,12 +69,12 @@ export default function Notifications() {
             </div>
           ) : notifications.length === 0 ? (
             <div className="text-center py-5">
-              <i className="bi bi-bell-slash fs-1 mb-3" style={{ color: isDark ? "#6c757d" : "#adb5bd" }}></i>
-              <h5 className="mb-2">No notifications yet</h5>
-              <p style={{ color: isDark ? "#6c757d" : "#adb5bd" }}>You'll see notifications here when you have new activity.</p>
+              <i className="bi bi-bell-slash fs-1 mb-3" style={{ color: isDark ? "#adb5bd" : "#5f6670" }}></i>
+              <h2 className="h5 mb-2">No notifications yet</h2>
+              <p style={{ color: isDark ? "#adb5bd" : "#5f6670" }}>You'll see notifications here when you have new activity.</p>
             </div>
           ) : (
-            notifications.map((notification, index) => (
+            searchList(notifications, query).map((notification, index) => (
               <div 
                 key={notification.id}
                 className="d-flex align-items-start p-3"
@@ -83,15 +89,15 @@ export default function Notifications() {
                     className="rounded-circle d-flex align-items-center justify-content-center"
                     style={{ width: "40px", height: "40px", backgroundColor: isDark ? "#333" : "#f8f9fa" }}
                   >
-                    <i className={`${notification.icon}`} style={{ fontSize: "1.1rem", color: isDark ? "#adb5bd" : "#6c757d" }}></i>
+                    <i className={`${notification.icon}`} style={{ fontSize: "1.1rem", color: isDark ? "#adb5bd" : "#5f6670" }}></i>
                   </div>
                 </div>
                 
                 <div className="flex-grow-1">
                   <div className="d-flex justify-content-between align-items-start mb-1">
-                    <h6 className="mb-0 fw-semibold" style={{ fontSize: "0.95rem" }}>
+                    <h3 className="h6 mb-0 fw-semibold" style={{ fontSize: "0.95rem" }}>
                       {notification.title}
-                    </h6>
+                    </h3>
                     {!notification.read && (
                       <div 
                         className="rounded-circle"
@@ -99,10 +105,10 @@ export default function Notifications() {
                       ></div>
                     )}
                   </div>
-                  <p className="mb-1 small" style={{ color: isDark ? "#adb5bd" : "#6c757d", lineHeight: "1.4" }}>
+                  <p className="mb-1 small" style={{ color: isDark ? "#adb5bd" : "#5f6670", lineHeight: "1.4" }}>
                     {notification.message}
                   </p>
-                  <small style={{ color: isDark ? "#6c757d" : "#adb5bd", fontSize: "0.8rem" }}>
+                  <small style={{ color: isDark ? "#adb5bd" : "#5f6670", fontSize: "0.8rem" }}>
                     {notification.timestamp}
                   </small>
                 </div>

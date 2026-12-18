@@ -39,7 +39,7 @@ export default function Referrals() {
   const cardBg = isDark ? "#1c1c1e" : "#ffffff";
   const containerBg = isDark ? "#121212" : "#f8f9fa";
   const textColor = isDark ? "#f8f9fa" : "#212529";
-  const labelColor = isDark ? "#adb5bd" : "#6c757d";
+  const labelColor = isDark ? "#adb5bd" : "#5f6670";
   const borderColor = isDark ? "#333" : "#dee2e6";
   const primary = "var(--dh-red)";
   const gradientBg = isDark

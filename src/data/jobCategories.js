@@ -251,7 +251,7 @@ const categoryIcons = {
 export const jobCategories = [...new Set(campaignData.map(item => item.job_category))]
   .sort()
   .map(category => ({
-    id: category.toLowerCase().replace(/[\s\[\]]/g, '-'),
+    id: category.toLowerCase().replace(/[\s[\]]/g, '-'),
     label: category,
     icon: categoryIcons[category] || "bi-briefcase"
   }));

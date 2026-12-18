@@ -188,9 +188,60 @@ export const pricingData = {
     "Follow, Like & Retweet": 30,
     "Vote On Twitter & Reply": 15
   },
+  "FMCG": {
+    "Shelf Check": 600,
+    "Price Check": 400,
+    "Out-of-Stock Alert": 300,
+    "Display & Promo Check": 400,
+    "Outlet Mapping": 400,
+    "Competitor Watch": 500,
+    "Expiry & Quality Check": 400,
+    "Retailer Activation": 800,
+    "Buy & Earn": 100,
+    "Taste & Rate": 300,
+    "Consumer Survey": 150,
+    "Recipe & Usage Post": 1500
+  },
+  "Data Labelling": {
+    "Image tagging (10 images)": 200,
+    "Bounding boxes (10 images)": 600,
+    "Sentiment labels (20 texts)": 250
+  },
+  "Audio Transcription": {
+    "1-minute clip": 400,
+    "5-minute clip": 2000
+  },
+  "Translation": {
+    "Short text (100 words)": 1500,
+    "Long text (500 words)": 7000
+  },
+  "Voice & AI Data": {
+    "Read 20 sentences aloud": 800,
+    "Record 10 local phrases": 500
+  },
+  "Local Data Collection": {
+    "Storefront photo with location": 400,
+    "Price check at a shop": 400
+  },
+  "App & Website Testing": {
+    "Find bugs (30 minutes)": 3000,
+    "Usability test with screen recording": 5000
+  },
+  "Mystery Shopping": {
+    "Visit and report": 5000,
+    "Phone call and report": 1500
+  },
+  "Lead Research": {
+    "Verify 10 business contacts": 500,
+    "Find 20 public business contacts": 1000
+  },
+  "Content Moderation": {
+    "Review 50 posts": 700
+  },
   "UGC": {
     "UGC Photo": 3000,
-    "UGC Video": 2500
+    "UGC Video": 2500,
+    "UGC Photo + Video": 5000
   },
   "Video Watch Time": {
     "Watch Video 3 Mins": 30,

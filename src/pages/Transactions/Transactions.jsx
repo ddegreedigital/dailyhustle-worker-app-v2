@@ -24,7 +24,7 @@ export default function Transactions() {
   const cardBg = isDark ? "#1c1c1e" : "#fff";
   const containerBg = isDark ? "#121212" : "#f8f9fa";
   const textColor = isDark ? "#f8f9fa" : "#212529";
-  const muted = isDark ? "#adb5bd" : "#6c757d";
+  const muted = isDark ? "#adb5bd" : "#5f6670";
   const primary = "var(--dh-red)";
 
   useEffect(() => {
@@ -48,7 +48,7 @@ export default function Transactions() {
     filter === "all" || t.type.toLowerCase() === filter.toLowerCase()
   );
 
-  const getTypeColor = (type) => (type === "Credit" ? primary : "#6c757d");
+  const getTypeColor = (type) => (type === "Credit" ? primary : "#5f6670");
 
   const openModal = (tx) => {
     setSelectedTransaction(tx);
@@ -188,7 +188,7 @@ export default function Transactions() {
                     <td
                       style={{
                         border: "none",
-                        color: t.type === "Credit" ? "#28a745" : "#dc3545",
+                        color: t.type === "Credit" ? "#146c43" : "#dc3545",
                         fontWeight: "bold",
                       }}
                     >

@@ -3,13 +3,15 @@ import { Pagination, Badge, Modal, Button } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import { useAppData } from "../../hooks/AppDataContext";
 import { useTheme } from "../../hooks/useThemeContext";
-import axios from "axios";
+import api from "../../services/api";
 import ModalTask from "../../components/Modal/ModalTask";
 import EditProofModal from "../../components/Modal/EditProofModal";
 import AppealButton from "../../components/Appeal/AppealButton";
 import StarRating from "../../components/StarRating";
 import { rateEmployer } from "../../services/services";
 import { toast } from "react-toastify";
+import SearchBox from "../../components/common/SearchBox";
+import { searchList } from "../../utils/search";
 
 export default function Tasks() {
   const { theme } = useTheme();
@@ -24,6 +26,7 @@ export default function Tasks() {
   const [selectedTask, setSelectedTask] = useState(null);
   const [showEditModal, setShowEditModal] = useState(false);
   const [page, setPage] = useState(1);
+  const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
   const [pendingApplyId, setPendingApplyId] = useState(null);
   const perPage = 6;
@@ -45,16 +48,7 @@ export default function Tasks() {
     const fetchTasks = async () => {
       setLoading(true);
       try {
-        const token = localStorage.getItem("userToken");
-        const baseURL =
-          import.meta.env.VITE_API_BASE_URL ||
-          "https://daily-hustle-backend-05mi.onrender.com/api/v1";
-        const res = await axios.get(
-          `${baseURL}/tasks/users?type=${activeTab}`,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          },
-        );
+        const res = await api.get(`/tasks/users?type=${activeTab}`);
         setFilteredTasks(res.data?.data?.data || []);
         console.log(res.data?.data?.data);
       } catch (error) {
@@ -68,21 +62,22 @@ export default function Tasks() {
     setPage(1);
   }, [activeTab]);
 
-  const totalPages = Math.ceil(filteredTasks.length / perPage);
+  const matched = useMemo(() => searchList(filteredTasks, query), [filteredTasks, query]);
+  const totalPages = Math.ceil(matched.length / perPage);
   const visible = useMemo(() => {
-    return filteredTasks.slice((page - 1) * perPage, page * perPage);
-  }, [filteredTasks, page, perPage]);
+    return matched.slice((page - 1) * perPage, page * perPage);
+  }, [matched, page, perPage]);
 
   return (
     <div
       className="container-fluid py-4 px-3 min-vh-100"
       style={{ background: palette.bg, color: palette.text }}
     >
-      <h2 className="text-center fw-bold mb-4" style={{ color: palette.red }}>
+      <h1 className="h2 text-center fw-bold mb-4" style={{ color: palette.red }}>
         Tasks
-      </h2>
+      </h1>
       {/* Tabs */}
-      <div className="d-flex justify-content-center mb-4">
+      <div className="d-flex justify-content-center flex-wrap gap-2 mb-4" style={{ flexDirection: "row" }}>
         {["available", "ongoing", "completed"].map((tab) => (
           <button
             key={tab}
@@ -90,7 +85,7 @@ export default function Tasks() {
               setActiveTab(tab);
               localStorage.setItem("tasksActiveTab", tab);
             }}
-            className={`btn mx-2 rounded-pill ${activeTab === tab ? "text-white" : ""
+            className={`btn rounded-pill ${activeTab === tab ? "text-white" : ""
               }`}
             style={{
               backgroundColor: activeTab === tab ? palette.red : "transparent",
@@ -106,6 +101,9 @@ export default function Tasks() {
                 : "Completed Tasks"}
           </button>
         ))}
+      </div>
+      <div className="d-flex justify-content-center">
+        <SearchBox value={query} onChange={(v) => { setQuery(v); setPage(1); }} placeholder="Search tasks" count={matched.length} total={filteredTasks.length} />
       </div>
       {/* Task List */}
       {loading ? (
@@ -131,7 +129,7 @@ export default function Tasks() {
             <div key={index} className="card">
               <div className="d-flex justify-content-between align-items-start align-items-md-center flex-wrap gap-3">
                 <div className="flex-grow-1" style={{ minWidth: "250px" }}>
-                  <h6 className="fw-bold mb-1">{task.title}</h6>
+                  <h2 className="h6 fw-bold mb-1">{task.title}</h2>
                   <p
                     className="small text-uppercase mb-1"
                     style={{ color: palette.label }}
@@ -197,7 +195,7 @@ export default function Tasks() {
                       userStatus === "REJECTED") && (
                       <div className="small mt-2" style={{ minWidth: "130px" }}>
                         {userStatus === "APPROVED" ? (
-                          <span style={{ color: "#28a745", fontWeight: 600 }}>
+                          <span style={{ color: "#146c43", fontWeight: 600 }}>
                             +{task.reward?.currency || "₦"}
                             {(
                               task.reward?.amount_per_worker ??
@@ -267,7 +265,9 @@ export default function Tasks() {
         })
       ) : (
         <div className="text-center py-5" style={{ color: palette.label }}>
-          {activeTab === "available"
+          {query && filteredTasks.length
+            ? `No tasks match “${query}”.`
+            : activeTab === "available"
             ? "No available tasks right now. Check back soon!"
             : activeTab === "ongoing"
               ? "You have no ongoing tasks."

@@ -24,7 +24,7 @@ export default function Wallet() {
   const card = isDark ? "#1c1c1e" : "#ffffff";
   const bg = isDark ? "#121212" : "#f8f9fa";
   const text = isDark ? "#f8f9fa" : "#212529";
-  const label = isDark ? "#adb5bd" : "#6c757d";
+  const label = isDark ? "#adb5bd" : "#5f6670";
   const border = isDark ? "#333" : "#dee2e6";
   const primary = "var(--dh-red)";
 
@@ -74,9 +74,9 @@ export default function Wallet() {
       className="min-vh-100 py-4 px-3"
       style={{ background: bg, color: text }}
     >
-      <h2 className="fw-bold mb-3" style={{ color: primary }}>
+      <h1 className="h2 fw-bold mb-3" style={{ color: primary }}>
         Wallet & Earnings
-      </h2>
+      </h1>
       <p style={{ color: label }}>Manage your transfers securely</p>
       <HeldWithdrawals transactions={transactions} onChanged={afterPayout} onVerify={() => (setShowKycModal ? setShowKycModal(true) : navigate("/kyc"))} />
 
@@ -86,16 +86,16 @@ export default function Wallet() {
         style={{ background: card, border: `1px solid ${border}` }}
       >
         <div className="d-flex justify-content-between align-items-center">
-          <h5 style={{ color: label }}>Balance</h5>
+          <h2 className="h5" style={{ color: label }}>Balance</h2>
           <i
             className={`bi ${showBalance ? "bi-eye-slash" : "bi-eye"}`}
             style={{ cursor: "pointer", color: label }}
             onClick={() => setShowBalance(!showBalance)}
           ></i>
         </div>
-        <h1 className="fw-bold mb-3" style={{ color: primary }}>
+        <div className="h1 fw-bold mb-3" style={{ color: primary }}>
           {showBalance ? `₦${balance.toLocaleString()}` : "₦•••••"}
-        </h1>
+        </div>
 
         {/* Rolling jacket: either the minimum is waived, or we say how far off
             the worker is from waiving it. */}
@@ -177,7 +177,7 @@ export default function Wallet() {
         style={{ background: card, border: `1px solid ${border}` }}
       >
         <div className="d-flex justify-content-between align-items-center mb-3">
-          <h5 style={{ color: text }}>Recent Transactions</h5>
+          <h2 className="h5" style={{ color: text }}>Recent Transactions</h2>
           <button
             className="btn btn-sm"
             style={{ color: primary }}

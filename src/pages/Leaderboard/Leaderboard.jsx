@@ -54,12 +54,12 @@ export default Leaderboard;
 //     const cardBg = isDark ? "#1c1c1e" : "#ffffff";
 //     const containerBg = isDark ? "#121212" : "#f8f9fa";
 //     const textColor = isDark ? "#f8f9fa" : "#212529";
-//     const labelColor = isDark ? "#adb5bd" : "#6c757d";
+//     const labelColor = isDark ? "#adb5bd" : "#5f6670";
 //     const primary = "#198754";
 //     const borderColor = isDark ? "#333" : "#dee2e6";
 //     const gradientBg = isDark
 //         ? "linear-gradient(135deg, #5a189a, #240046)"
-//         : "linear-gradient(135deg, #198754, #20c997)";
+//         : "linear-gradient(135deg, #198754, #0f7a5c)";
 //     const gold = "#ffd700";
 //     const silver = "#c0c0c0";
 //     const bronze = "#cd7f32";
@@ -438,7 +438,7 @@ export default Leaderboard;
 //                         icon: "fire",
 //                         title: "🔥 Hot Streak",
 //                         desc: "10 tasks/day = double earnings",
-//                         color: "#ff4757",
+//                         color: "#c62828",
 //                     },
 //                     {
 //                         icon: "gift",

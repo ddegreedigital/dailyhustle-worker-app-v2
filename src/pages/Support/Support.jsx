@@ -18,7 +18,7 @@ export default function Support() {
   const cardBg = isDark ? "#1c1c1e" : "#ffffff";
   const containerBg = isDark ? "#121212" : "#f8f9fa";
   const textColor = isDark ? "#f8f9fa" : "#212529";
-  const labelColor = isDark ? "#adb5bd" : "#6c757d";
+  const labelColor = isDark ? "#adb5bd" : "#5f6670";
   const borderColor = isDark ? "#333" : "#dee2e6";
   const primary = "var(--dh-red)";
   const gradientBg = isDark
@@ -160,9 +160,9 @@ export default function Support() {
             onClick={() => setOpenFAQ(openFAQ === i ? null : i)}
             style={{ cursor: "pointer" }}
           >
-            <h6 className="fw-semibold mb-0" style={{ color: textColor }}>
+            <h3 className="h6 fw-semibold mb-0" style={{ color: textColor }}>
               {faq.question}
-            </h6>
+            </h3>
             <i
               className={`bi ${
                 openFAQ === i ? "bi-chevron-up" : "bi-chevron-down"
@@ -190,9 +190,9 @@ export default function Support() {
 
   const renderTicketsTab = () => (
     <div>
-      <h6 className="fw-bold mb-3" style={{ color: textColor }}>
+      <h2 className="h6 fw-bold mb-3" style={{ color: textColor }}>
         <i className="bi bi-ticket me-2"></i>Submit a Support Ticket
-      </h6>
+      </h2>
       <form onSubmit={submitTicket}>
         <div className="mb-3">
           <label className="form-label fw-semibold" style={{ color: textColor }}>
@@ -252,9 +252,9 @@ export default function Support() {
   const renderChatTab = () => (
     <div className="text-center py-5">
       <i className="bi bi-chat-dots fs-1 mb-3" style={{ color: primary }}></i>
-      <h5 className="fw-bold mb-2" style={{ color: textColor }}>
+      <h2 className="h5 fw-bold mb-2" style={{ color: textColor }}>
         Live Chat Coming Soon 🚀
-      </h5>
+      </h2>
       <button
         className="btn fw-semibold px-4 py-2 rounded-pill text-white"
         style={{ background: gradientBg }}
@@ -310,9 +310,9 @@ export default function Support() {
               className={`bi bi-${item.icon} fs-2 mb-2`}
               style={{ color: item.color }}
             ></i>
-            <h6 className="fw-bold mb-1" style={{ color: textColor }}>
+            <h3 className="h6 fw-bold mb-1" style={{ color: textColor }}>
               {item.title}
-            </h6>
+            </h3>
             <small style={{ color: labelColor }}>{item.desc}</small>
           </div>
         </div>
