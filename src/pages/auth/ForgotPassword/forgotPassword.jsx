@@ -1,6 +1,6 @@
 import React, { useState, useRef } from "react";
-import axios from "axios";
 import { toast, ToastContainer } from "react-toastify";
+import api from "../../../services/api";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -23,8 +23,8 @@ export default function ForgotPassword() {
     e.preventDefault();
     setLoading(true);
     try {
-      await axios.post(
-        `${(import.meta.env.VITE_API_BASE_URL || "https://daily-hustle-backend-05mi.onrender.com/api/v1")}/auths/users/send-otp`,
+      await api.post(
+        "/auths/users/send-otp",
         {
           identifier: formFields.email,
           otp_type: "RESET_PASSWORD",
@@ -46,8 +46,8 @@ export default function ForgotPassword() {
     e.preventDefault();
     setLoading(true);
     try {
-      await axios.post(
-        `${(import.meta.env.VITE_API_BASE_URL || "https://daily-hustle-backend-05mi.onrender.com/api/v1")}/auths/users/reset-password`,
+      await api.post(
+        "/auths/users/reset-password",
         {
           email: formFields.email,
           otp: formFields.otp,
@@ -79,7 +79,7 @@ export default function ForgotPassword() {
         style={{
           maxWidth: "400px",
           borderRadius: "16px",
-          borderTop: "5px solid #e53e3e",
+          borderTop: "5px solid #c62828",
         }}
       >
         <h2 className="fw-bold text-center mb-3 text-light">Forgot Password</h2>

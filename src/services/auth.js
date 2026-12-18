@@ -1,6 +1,7 @@
 import { signInWithPopup, signInWithRedirect, getRedirectResult, AuthErrorCodes } from 'firebase/auth';
 import { auth, googleProvider, facebookProvider } from '../config/firebase';
 import { toast } from 'react-toastify';
+import api from './api';
 
 // Helper function to handle auth errors
 const handleAuthError = (error, provider) => {
@@ -137,6 +138,7 @@ export const handleRedirectResult = async () => {
 // Sign out
 export const signOut = async () => {
   try {
+    await api.post('/auths/users/logout').catch(() => {});
     await auth.signOut();
     localStorage.removeItem('userToken');
     localStorage.removeItem('userLoggedIn');

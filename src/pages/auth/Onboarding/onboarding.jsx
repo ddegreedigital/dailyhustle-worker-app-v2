@@ -142,10 +142,10 @@ export default function Onboarding() {
           --muted: ${isDark ? "#aaa" : "#666"};
           --border: ${isDark ? "#2a2a2a" : "#e5e7eb"};
           --shadow: 0 8px 24px rgba(0, 0, 0, ${isDark ? "0.4" : "0.08"});
-          --dh-red: #e53e3e;
+          --dh-red: #c62828;
           --dh-red-hov: #e64a19;
           --dh-red-light: #ff7043;
-          --success: #28a745;
+          --success: #146c43;
           --warning: #ffc107;
 
           background: var(--bg);

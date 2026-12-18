@@ -37,14 +37,50 @@ const checkSessionExpiry = async (response) => {
 // Store the original fetch
 const originalFetch = window.fetch;
 
+const PROD_API_BASE = "https://daily-hustle-backend-05mi.onrender.com/api/v1";
+const ENV_API_BASE = import.meta.env.VITE_API_BASE_URL;
+
+const isApiRequest = (input) => {
+  const url =
+    typeof input === "string"
+      ? input
+      : input instanceof Request
+        ? input.url
+        : String(input || "");
+
+  if (ENV_API_BASE && url.startsWith(ENV_API_BASE)) return true;
+  if (url.startsWith(PROD_API_BASE)) return true;
+  if (url.startsWith("/api/v1")) return true;
+  return false;
+};
+
 // Override global fetch
-window.fetch = async (...args) => {
-  try {
-    const response = await originalFetch(...args);
-    return await checkSessionExpiry(response);
-  } catch (error) {
-    throw error;
+window.fetch = async (input, init) => {
+  if (isApiRequest(input)) {
+    const headers = new Headers(
+      input instanceof Request ? input.headers : undefined
+    );
+    if (init?.headers) {
+      new Headers(init.headers).forEach((value, key) => {
+        headers.set(key, value);
+      });
+    }
+    if (!headers.has("x-dh-app")) {
+      headers.set("x-dh-app", "user");
+    }
+
+    const nextInit = {
+      ...(init || {}),
+      credentials: "include",
+      headers,
+    };
+
+    const response = await originalFetch(input, nextInit);
+    return checkSessionExpiry(response);
   }
+
+  const response = await originalFetch(input, init);
+  return checkSessionExpiry(response);
 };
 
 // Export the original fetch in case it's needed

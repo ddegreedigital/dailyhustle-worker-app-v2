@@ -9,6 +9,10 @@ const api = axios.create({
     import.meta.env.VITE_API_BASE_URL ||
     "https://daily-hustle-backend-05mi.onrender.com/api/v1",
   timeout: 120000, // 120 seconds
+  withCredentials: true,
+  headers: {
+    "x-dh-app": "user",
+  },
 });
 
 // Global session expiry handler
@@ -18,18 +22,6 @@ let sessionExpiryHandler = null;
 export const setSessionExpiryHandler = (handler) => {
   sessionExpiryHandler = handler;
 };
-
-// Add a request interceptor
-api.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem("userToken");
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`; // Attach token
-    }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
 
 // Add a response interceptor for session expiry
 api.interceptors.response.use(

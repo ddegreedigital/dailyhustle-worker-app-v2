@@ -47,15 +47,11 @@ export const useOAuth = () => {
       // Send Firebase token to backend
       const response = await oauthLogin({ firebase_token: token });
       
-      if (response.data?.data?.token) {
-        // Store backend token
-        const backendToken = response.data.data.token;
-        localStorage.setItem('userToken', backendToken);
+      if (response.data?.data) {
+        // Clear any legacy token; auth relies on HttpOnly cookie
+        localStorage.removeItem('userToken');
         localStorage.setItem('userLoggedIn', 'true');
         setUserLoggedIn(true);
-        
-        // Small delay to ensure token is set
-        await new Promise(resolve => setTimeout(resolve, 100));
         
         // Check onboarding status from profile
         const profileResponse = await getUser();

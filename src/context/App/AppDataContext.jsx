@@ -10,7 +10,7 @@ import {
   startTask,
   submitTask,
 } from "../../services/services";
-import { setSessionExpiryHandler } from "../../services/api";
+import api, { setSessionExpiryHandler } from "../../services/api";
 import { setFetchSessionExpiryHandler } from "../../services/fetchInterceptor";
 import { AppDataContext } from "../../hooks/AppDataContext";
 
@@ -94,12 +94,7 @@ export default function AppDataProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    if (!userLoggedIn) return;
-    const token = localStorage.getItem("userToken");
-    if (!token) {
-      setUserLoggedIn(false);
-      return;
-    }
+    if (!userLoggedIn || localStorage.getItem("userLoggedIn") !== "true") return;
     let mounted = true;
     const fetch = async () => {
       try {
@@ -235,8 +230,10 @@ export default function AppDataProvider({ children }) {
     [refetchUserData, fetchMyTasks, showNotification]
   );
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
+    await api.post("/auths/users/logout").catch(() => {});
     // Clear all localStorage and sessionStorage
+    localStorage.removeItem("userToken");
     localStorage.clear();
     sessionStorage.clear();
     

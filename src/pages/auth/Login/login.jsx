@@ -1,5 +1,4 @@
 import React, { useState, useRef, useEffect } from "react";
-import axios from "axios";
 import { toast, ToastContainer } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
@@ -9,8 +8,7 @@ import { useAppData } from "../../../hooks/AppDataContext";
 import { useTheme } from "../../../hooks/useThemeContext";
 import { signInWithGoogle, signInWithFacebook } from "../../../services/auth";
 import { oauthLogin } from "../../../services/services";
-
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || "https://daily-hustle-backend-05mi.onrender.com/api/v1");
+import api from "../../../services/api";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -39,12 +37,12 @@ const Login = () => {
     try {
       const { token } = await signInWithGoogle();
       const res = await oauthLogin({ firebase_token: token });
-      if (res.data?.data?.token) {
-        localStorage.setItem("userToken", res.data.data.token);
+      if (res.data?.data || res.data?.status === 200) {
+        localStorage.removeItem("userToken");
         localStorage.setItem("userLoggedIn", "true");
         setUserLoggedIn(true);
         toast.success("Google login successful!");
-        const needsOnboarding = res.data.data.user?.account_status === 'INCOMPLETE';
+        const needsOnboarding = res.data.data?.user?.account_status === 'INCOMPLETE';
         setTimeout(() => navigate(needsOnboarding ? "/onboarding" : "/dashboard"), 1200);
       }
     } catch (error) {
@@ -60,12 +58,12 @@ const Login = () => {
     try {
       const { token } = await signInWithFacebook();
       const res = await oauthLogin({ firebase_token: token });
-      if (res.data?.data?.token) {
-        localStorage.setItem("userToken", res.data.data.token);
+      if (res.data?.data || res.data?.status === 200) {
+        localStorage.removeItem("userToken");
         localStorage.setItem("userLoggedIn", "true");
         setUserLoggedIn(true);
         toast.success("Facebook login successful!");
-        const needsOnboarding = res.data.data.user?.account_status === 'INCOMPLETE';
+        const needsOnboarding = res.data.data?.user?.account_status === 'INCOMPLETE';
         setTimeout(() => navigate(needsOnboarding ? "/onboarding" : "/dashboard"), 1200);
       }
     } catch (error) {
@@ -81,11 +79,11 @@ const Login = () => {
     setLoading(true);
     setLoginError("");
     try {
-      const res = await axios.post(`${API_BASE}/auths/users/login`, formData);
+      const res = await api.post("/auths/users/login", formData);
 
-      if (res.status === 200 && res.data.data?.token) {
+      if (res.status === 200 && (res.data?.data || res.data?.status === 200)) {
         toast.success("Login successful!");
-        localStorage.setItem("userToken", res.data.data.token);
+        localStorage.removeItem("userToken");
         localStorage.setItem("userLoggedIn", "true");
         setUserLoggedIn(true);
         setTimeout(() => navigate("/dashboard"), 1200);
@@ -114,7 +112,7 @@ const Login = () => {
           --muted: ${isDark ? "#aaa" : "#666"};
           --border: ${isDark ? "#2a2a2a" : "#e5e7eb"};
           --shadow: 0 8px 24px rgba(0, 0, 0, ${isDark ? "0.4" : "0.08"});
-          --dh-red: #e53e3e;
+          --dh-red: #c62828;
           --dh-red-hov: #e64a19;
           --dh-red-light: #ff7043;
 
@@ -227,7 +225,7 @@ const Login = () => {
         .dh-submit-btn {
           width: 100%;
           padding: 0.875rem;
-          background: #e53e3e;
+          background: #c62828;
           color: #fff;
           border: none;
           border-radius: 0.75rem;

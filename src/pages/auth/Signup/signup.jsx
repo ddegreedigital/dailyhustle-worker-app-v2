@@ -1,11 +1,11 @@
 import React, { useState, useRef, useEffect } from "react";
-import axios from "axios";
 import { toast, ToastContainer } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import { useAppData } from "../../../hooks/AppDataContext";
 import { useTheme } from "../../../hooks/useThemeContext";
 import { signInWithGoogle, signInWithFacebook } from "../../../services/auth";
 import { oauthLogin } from "../../../services/services";
+import api from "../../../services/api";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import "react-toastify/dist/ReactToastify.css";
@@ -21,9 +21,7 @@ const getPasswordStrength = (pw) => {
   return score;
 };
 const strengthLabels = ["Too Weak", "Weak", "Fair", "Good", "Strong"];
-const strengthColors = ["#dc3545", "#fd7e14", "#ffc107", "#198754", "#28a745"];
-
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || "https://daily-hustle-backend-05mi.onrender.com/api/v1");
+const strengthColors = ["#dc3545", "#fd7e14", "#ffc107", "#198754", "#146c43"];
 
 export default function QuickSignup() {
   const navigate = useNavigate();
@@ -54,8 +52,8 @@ export default function QuickSignup() {
     try {
       const { token } = await signInWithGoogle();
       const res = await oauthLogin({ firebase_token: token });
-      if (res.data?.data?.token) {
-        localStorage.setItem("userToken", res.data.data.token);
+      if (res.data?.data || res.data?.status === 200) {
+        localStorage.removeItem("userToken");
         localStorage.setItem("userLoggedIn", "true");
         setUserLoggedIn(true);
         toast.success("Google signup successful!");
@@ -74,8 +72,8 @@ export default function QuickSignup() {
     try {
       const { token } = await signInWithFacebook();
       const res = await oauthLogin({ firebase_token: token });
-      if (res.data?.data?.token) {
-        localStorage.setItem("userToken", res.data.data.token);
+      if (res.data?.data || res.data?.status === 200) {
+        localStorage.removeItem("userToken");
         localStorage.setItem("userLoggedIn", "true");
         setUserLoggedIn(true);
         toast.success("Facebook signup successful!");
@@ -98,7 +96,7 @@ export default function QuickSignup() {
     }
     setLoading(true);
     try {
-      const response = await axios.post(`${API_BASE}/auths/users/register`, formData);
+      const response = await api.post("/auths/users/register", formData);
       toast.success("Registration successful! OTP sent to your email.");
       setTimeout(() => setStep(1), 600);
     } catch (err) {
@@ -146,20 +144,20 @@ export default function QuickSignup() {
     }
     setLoading(true);
     try {
-      const response = await axios.post(`${API_BASE}/auths/users/register/validate-token`, {
+      const response = await api.post("/auths/users/register/validate-token", {
         verification_code: otpCode,
         email: formData.email,
       });
 
-      if (response.data?.data?.token) {
-        localStorage.setItem("userToken", response.data.data.token);
+      if (response.data?.data || response.data?.status === 200) {
+        localStorage.removeItem("userToken");
         localStorage.setItem("userLoggedIn", "true");
         setUserLoggedIn(true);
 
         toast.success("Account verified! Welcome aboard! 🎉");
         setOtpVerified(true);
 
-        if (response.data.data.requires_onboarding) {
+        if (response.data.data?.requires_onboarding) {
           setTimeout(() => navigate("/onboarding"), 1200);
         } else {
           setTimeout(() => navigate("/dashboard"), 1200);
@@ -186,7 +184,7 @@ export default function QuickSignup() {
           --muted: ${isDark ? "#aaa" : "#666"};
           --border: ${isDark ? "#2a2a2a" : "#e5e7eb"};
           --shadow: 0 8px 24px rgba(0, 0, 0, ${isDark ? "0.4" : "0.08"});
-          --dh-red: #e53e3e;
+          --dh-red: #c62828;
           --dh-red-hov: #e64a19;
           --dh-red-light: #ff7043;
 
@@ -325,7 +323,7 @@ export default function QuickSignup() {
         .dh-submit-btn {
           width: 100%;
           padding: 0.875rem;
-          background: #e53e3e;
+          background: #c62828;
           color: #fff;
           border: none;
           border-radius: 0.75rem;

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
+import api from "../../../services/api";
 import { toast } from "react-toastify";
 import "bootstrap/dist/css/bootstrap.min.css";
 
@@ -73,11 +73,9 @@ const KYCForm = () => {
     data.append("utilityBill", formData.utilityBill);
 
     try {
-      // mock endpoint for now
-      const res = await axios.post(
-        "http://localhost:5000/api/kyc/submit",
-        data
-      );
+      const res = await api.post("/kyc/submit", data, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
       if (res.status === 200 || res.data.success) {
         toast.success("✅ KYC submitted successfully!");
       } else {
@@ -99,7 +97,7 @@ const KYCForm = () => {
         // 1. DATA PRIVACY NOTICE
         <div
           className="card shadow-lg mx-auto p-4 p-md-5"
-          style={{ maxWidth: "600px", borderTop: "5px solid #e53e3e" }}
+          style={{ maxWidth: "600px", borderTop: "5px solid #c62828" }}
         >
           <h3 className="fw-bold text-center text-light mb-3">
             Data Privacy Notice
@@ -134,7 +132,7 @@ const KYCForm = () => {
               id="termsCheck"
               checked={agreedToTerms}
               onChange={(e) => setAgreedToTerms(e.target.checked)}
-              style={{ borderColor: "#e53e3e" }}
+              style={{ borderColor: "#c62828" }}
             />
             <label
               className="form-check-label fw-semibold"
@@ -149,7 +147,7 @@ const KYCForm = () => {
         // 2. KYC FORM (shows after agreement)
         <div
           className="card shadow-lg mx-auto p-4 p-md-5"
-          style={{ maxWidth: "600px", borderTop: "5px solid #e53e3e" }}
+          style={{ maxWidth: "600px", borderTop: "5px solid #c62828" }}
         >
           <h3 className="fw-bold text-center text-light mb-3">
             KYC Verification
