@@ -9,3 +9,4 @@
 .dh-search-count { position: absolute; right: 12px; font-size: 12px; color: #777; }
 .dh-dark .dh-backbar button, [data-bs-theme="dark"] .dh-backbar button { background: transparent; border-color: #7a2a2a; color: #ff8a80; }
 .dh-dark .dh-search input, [data-bs-theme="dark"] .dh-search input { background: #1e1e1e; color: #eee; border-color: #444; }
+
