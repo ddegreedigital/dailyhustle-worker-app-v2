@@ -7,7 +7,7 @@ export default function BonusEarningsCard({ isDark }) {
   useEffect(() => {
     const fetchBonusBalance = async () => {
       try {
-        const baseURL = import.meta.env.VITE_API_BASE_URL || "https://daily-hustle-backend-05mi.onrender.com/api/v1";
+        const baseURL = import.meta.env.VITE_API_BASE_URL || "https://dailyhustle-backend-v2-1.onrender.com/api/v1";
         
         const response = await fetch(`${baseURL}/users/me/bonus-balance`, {
           credentials: "include",

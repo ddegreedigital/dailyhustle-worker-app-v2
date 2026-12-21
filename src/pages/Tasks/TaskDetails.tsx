@@ -96,7 +96,7 @@ export default function TaskDetails() {
         try {
           const baseURL =
             import.meta.env.VITE_API_BASE_URL ||
-            "https://daily-hustle-backend-05mi.onrender.com/api/v1";
+            "https://dailyhustle-backend-v2-1.onrender.com/api/v1";
           const res = await fetch(
             `${baseURL}/tasks/${taskId}/closed-review-option`,
             {
@@ -183,7 +183,7 @@ export default function TaskDetails() {
       const srcs = uploadResults.map(r => r.data?.data?.[0]?.src).filter(Boolean);
       if (!srcs.length && needsShot) throw new Error("Upload failed — no URLs returned");
 
-      const baseURL = import.meta.env.VITE_API_BASE_URL || "https://daily-hustle-backend-05mi.onrender.com/api/v1";
+      const baseURL = import.meta.env.VITE_API_BASE_URL || "https://dailyhustle-backend-v2-1.onrender.com/api/v1";
 
       // Campaigns with a workflow get one value per proof field; older ones just the screenshots.
       const wfFields = (task.workflow?.proof || []).filter((f) => f.type !== "shot");

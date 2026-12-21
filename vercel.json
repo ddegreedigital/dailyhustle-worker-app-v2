@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://daily-hustle-backend-05mi.onrender.com/api/:path*"
+      "destination": "https://dailyhustle-backend-v2-1.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",

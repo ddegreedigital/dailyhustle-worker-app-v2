@@ -1,6 +1,6 @@
 import axios from "axios";
 
-// https://daily-hustle-backend-05mi.onrender.com/api/v1
+// https://dailyhustle-backend-v2-1.onrender.com/api/v1
 
 // Create axios instance. The rest of the app already reads VITE_API_BASE_URL
 // with this same fallback, so pointing at a local backend only needs a .env.
@@ -9,7 +9,7 @@ const api = axios.create({
     import.meta.env.VITE_API_BASE_URL ||
     (import.meta.env.PROD
       ? "/api/v1"
-      : "https://daily-hustle-backend-05mi.onrender.com/api/v1"),
+      : "https://dailyhustle-backend-v2-1.onrender.com/api/v1"),
   timeout: 120000, // 120 seconds
   withCredentials: true,
   headers: {

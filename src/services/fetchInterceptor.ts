@@ -44,7 +44,7 @@ const checkSessionExpiry = async (response: Response): Promise<Response> => {
 // Store the original fetch
 const originalFetch = window.fetch;
 
-const PROD_API_BASE = "https://daily-hustle-backend-05mi.onrender.com/api/v1";
+const PROD_API_BASE = "https://dailyhustle-backend-v2-1.onrender.com/api/v1";
 const ENV_API_BASE = import.meta.env.VITE_API_BASE_URL;
 
 const isApiRequest = (input: RequestInfo | URL): boolean => {
