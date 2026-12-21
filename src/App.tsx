@@ -81,15 +81,11 @@ function DashboardEntry() {
   return <Dashboard />;
 }
 
-function ProtectedRoute({ children }) {
-  const { userLoggedIn } = useAppData();
-  return userLoggedIn ? children : <Navigate to="/login" replace />;
-}
-
-function OnboardingProtectedRoute({ children }) {
-  const { userLoggedIn } = useAppData();
-  const [user, setUser] = React.useState(null);
+function OnboardingProtectedRoute({ children }: { children: React.ReactElement }) {
+  const { userLoggedIn, setUserLoggedIn } = useAppData();
+  const [user, setUser] = React.useState<{ account_status?: string } | null>(null);
   const [loading, setLoading] = React.useState(true);
+  const [unauth, setUnauth] = React.useState(false);
 
   React.useEffect(() => {
     const checkUserProfile = async () => {
@@ -107,6 +103,9 @@ function OnboardingProtectedRoute({ children }) {
           if (response.ok) {
             const data = await response.json();
             setUser(data.data);
+          } else if (response.status === 401 || response.status === 440) {
+            setUserLoggedIn(false);
+            setUnauth(true);
           }
         } catch (error) {
           console.error("Error fetching user:", error);
@@ -115,7 +114,7 @@ function OnboardingProtectedRoute({ children }) {
       setLoading(false);
     };
     checkUserProfile();
-  }, [userLoggedIn]);
+  }, [userLoggedIn, setUserLoggedIn]);
 
   if (loading)
     return (
@@ -125,7 +124,7 @@ function OnboardingProtectedRoute({ children }) {
         variant="pulse"
       />
     );
-  if (!userLoggedIn) return <Navigate to="/login" replace />;
+  if (!userLoggedIn || unauth) return <Navigate to="/login" replace />;
 
   const needsOnboarding = user?.account_status === 'INCOMPLETE';
   if (needsOnboarding) return <Navigate to="/onboarding" replace />;
@@ -134,7 +133,7 @@ function OnboardingProtectedRoute({ children }) {
 }
 
 export default function App() {
-  const { userLoggedIn, userData } = useAppData();
+  const { userLoggedIn, showKycModal, setShowKycModal } = useAppData();
   const { theme } = useTheme();
 
   return (
@@ -203,10 +202,23 @@ export default function App() {
             userLoggedIn ? <Onboarding /> : <Navigate to="/login" replace />
           }
         />
-        <Route path="/kyc" element={<KYCForm />} />
+        <Route
+          path="/kyc"
+          element={
+            userLoggedIn ? <KYCForm /> : <Navigate to="/login" replace />
+          }
+        />
         <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route
+          path="*"
+          element={<Navigate to={userLoggedIn ? "/dashboard" : "/"} replace />}
+        />
       </Routes>
       </Suspense>
+
+      {showKycModal && (
+        <KycModal show={showKycModal} onClose={() => setShowKycModal(false)} />
+      )}
 
       <ToastContainer
         position="top-right"

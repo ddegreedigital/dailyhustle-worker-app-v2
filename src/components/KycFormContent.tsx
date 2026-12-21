@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { toast } from "react-toastify";
 import { useTheme } from "../hooks/useThemeContext";
-import { uploadFile, updateUser } from "../services/services";
 import { useAppData } from "../hooks/AppDataContext";
+import api from "../services/api";
 
 const KycFormContent = ({ onClose }) => {
   const { theme } = useTheme();
@@ -17,6 +17,7 @@ const KycFormContent = ({ onClose }) => {
     idCard: null,
   });
   const [loading, setLoading] = useState(false);
+  const [checkedTerms, setCheckedTerms] = useState(false);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [idCardPreview, setIdCardPreview] = useState(null);
 
@@ -52,31 +53,21 @@ const KycFormContent = ({ onClose }) => {
 
     setLoading(true);
     try {
-      // Upload ID document
-      const uploadRes = await uploadFile(formData.idCard);
-      const idSrc = uploadRes.data?.data[0]?.src;
-      
-      if (!idSrc) {
-        throw new Error("Failed to upload document");
-      }
+      const data = new FormData();
+      data.append("fullName", formData.fullName);
+      data.append("dob", formData.dob);
+      data.append("address", formData.address);
+      data.append("idCard", formData.idCard);
 
-      // Submit KYC data
-      const kycPayload = {
-        kyc: {
-          full_name: formData.fullName,
-          DOB: new Date(formData.dob).toISOString(),
-          identification_number: formData.identificationNumber,
-          residential_address: formData.address,
-          id_src: idSrc
-        }
-      };
-
-      await updateUser(kycPayload);
+      await api.post("/kyc/submit", data, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
       toast.success("KYC submitted successfully!");
       await refetchUserData();
       onClose();
     } catch (err) {
-      toast.error(err.message || "Failed to submit KYC");
+      const e = err as { response?: { data?: { message?: string } }; message?: string };
+      toast.error(e.response?.data?.message || e.message || "Failed to submit KYC");
     } finally {
       setLoading(false);
     }
@@ -104,8 +95,8 @@ const KycFormContent = ({ onClose }) => {
               type="checkbox"
               className="form-check-input"
               id="termsCheck"
-              checked={agreedToTerms}
-              onChange={(e) => setAgreedToTerms(e.target.checked)}
+              checked={checkedTerms}
+              onChange={(e) => setCheckedTerms(e.target.checked)}
             />
             <label className="form-check-label fw-semibold" htmlFor="termsCheck">
               I have read the notice and affirm that all details I provide will be correct.
@@ -114,7 +105,7 @@ const KycFormContent = ({ onClose }) => {
           <button 
             className="btn mt-3"
             onClick={() => setAgreedToTerms(true)}
-            disabled={!agreedToTerms}
+            disabled={!checkedTerms}
             style={{
               backgroundColor: '#c62828',
               color: 'white',
@@ -122,7 +113,7 @@ const KycFormContent = ({ onClose }) => {
               padding: '0.75rem 1.5rem',
               borderRadius: '0.5rem',
               fontWeight: '600',
-              opacity: !agreedToTerms ? 0.7 : 1
+              opacity: !checkedTerms ? 0.7 : 1
             }}
           >
             Continue

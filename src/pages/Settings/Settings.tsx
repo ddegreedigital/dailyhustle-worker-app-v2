@@ -735,7 +735,7 @@ export default function Settings() {
                   <div>
                     <h4 className="h6 card-title mb-1" style={{ color: isDark ? "#f8f9fa" : "#333" }}>
                       {account.bank_name}
-                      {account.is_primary && <span className="badge bg-success ms-2">Primary</span>}
+                      {(account.is_default ?? account.is_primary) && <span className="badge bg-success ms-2">Primary</span>}
                     </h4>
                     <p className="card-text mb-1" style={{ color: isDark ? "#adb5bd" : "#5f6670" }}>
                       <strong>Account:</strong> {account.account_number}

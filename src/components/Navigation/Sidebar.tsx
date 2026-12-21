@@ -96,10 +96,7 @@ export default function Sidebar() {
         <img
           src={LOGO}
           alt="Daily Hustle Logo"
-          onClick={() => {
-            logout();
-            window.location.href = "/";
-          }}
+          onClick={() => navigate("/dashboard")}
           style={{
             width: collapsed ? "38px" : "54px",
             height: collapsed ? "38px" : "54px",

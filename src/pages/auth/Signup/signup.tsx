@@ -515,16 +515,16 @@ export default function QuickSignup() {
                           <div
                             className="dh-progress-bar"
                             style={{
-                              background: strengthColors[passwordStrength],
+                              background: strengthColors[Math.min(passwordStrength, strengthColors.length - 1)],
                               width: `${(passwordStrength / 5) * 100}%`,
                             }}
                           />
                         </div>
                         <div
                           className="dh-strength-label"
-                          style={{ color: strengthColors[passwordStrength] }}
+                          style={{ color: strengthColors[Math.min(passwordStrength, strengthColors.length - 1)] }}
                         >
-                          {strengthLabels[passwordStrength]}
+                          {strengthLabels[Math.min(passwordStrength, strengthLabels.length - 1)]}
                         </div>
                       </>
                     )}

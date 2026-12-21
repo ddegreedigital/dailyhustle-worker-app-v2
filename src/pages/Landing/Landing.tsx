@@ -424,13 +424,13 @@ const Landing = () => {
             <button
               id="balloon-game-btn"
               className="dh-balloon-btn"
-              onClick={() => setShowBalloonGame(true)}
+              onClick={() => navigate("/signup")}
             >
               <span className="dh-balloon-btn-emoji">🎈</span>
-              Pop Balloons &amp; Win Rewards!
+              Sign Up &amp; Win Rewards!
               <span className="dh-balloon-btn-emoji">🎈</span>
             </button>
-            <p className="dh-balloon-label">Pop 5 balloons to reveal your hidden rewards 🎁</p>
+            <p className="dh-balloon-label">Create your free worker account to claim bonus rewards 🎁</p>
           </div>
 
           {/* PLANS SECTION - COMMENTED OUT
@@ -506,13 +506,17 @@ Join as Worker
                 Login
               </button>
             </div>
+            <div style={{ marginTop: "1.5rem", display: "flex", gap: "1rem", justifyContent: "center", fontSize: "0.9rem" }}>
+              <a href="/legal/terms" style={{ color: "inherit", opacity: 0.75, textDecoration: "none" }}>Terms</a>
+              <a href="/legal/privacy" style={{ color: "inherit", opacity: 0.75, textDecoration: "none" }}>Privacy Policy</a>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Balloon Game Overlay */}
       {showBalloonGame && (
-        <BalloonGame onClose={() => setShowBalloonGame(false)} />
+        <BalloonGame onDismiss={() => setShowBalloonGame(false)} />
       )}
     </>
   );

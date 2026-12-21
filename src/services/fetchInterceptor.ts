@@ -18,7 +18,12 @@ const checkSessionExpiry = async (response: Response): Promise<Response> => {
       const clonedResponse = response.clone();
       const data = await clonedResponse.json();
 
-      if (data && data.status === 440 && data.message === "Session Expired.") {
+      const isLoggedIn = localStorage.getItem("userLoggedIn") === "true";
+      if (
+        (data && data.status === 440 && data.message === "Session Expired.") ||
+        response.status === 440 ||
+        (response.status === 401 && isLoggedIn)
+      ) {
         console.log("🚨 Fetch interceptor: Session expiry detected");
         if (sessionExpiryHandler) {
           sessionExpiryHandler();

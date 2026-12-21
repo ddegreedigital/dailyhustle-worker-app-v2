@@ -38,10 +38,16 @@ api.interceptors.response.use(
     return response;
   },
   (error) => {
-    // Check for session expiry in error responses
-    if (error.response && error.response.data) {
-      const { status, message } = error.response.data;
-      if (status === 440 && message === "Session Expired.") {
+    // Check for session expiry / unauthenticated in error responses
+    if (error.response) {
+      const httpStatus = error.response.status;
+      const { status, message } = error.response.data || {};
+      const isLoggedIn = localStorage.getItem("userLoggedIn") === "true";
+      if (
+        (status === 440 && message === "Session Expired.") ||
+        httpStatus === 440 ||
+        (httpStatus === 401 && isLoggedIn)
+      ) {
         if (sessionExpiryHandler) {
           sessionExpiryHandler();
         }

@@ -1,6 +1,6 @@
-import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, FacebookAuthProvider } from 'firebase/auth';
-import { getAnalytics } from 'firebase/analytics';
+import { initializeApp, type FirebaseApp } from 'firebase/app';
+import { getAuth, GoogleAuthProvider, FacebookAuthProvider, type Auth } from 'firebase/auth';
+import { getAnalytics, type Analytics } from 'firebase/analytics';
 
 const env = import.meta.env;
 const firebaseConfig = {
@@ -12,16 +12,22 @@ const firebaseConfig = {
   appId: env.VITE_FIREBASE_APP_ID,
   measurementId: env.VITE_FIREBASE_MEASUREMENT_ID || undefined,
 };
-if (!firebaseConfig.apiKey) console.warn("Firebase is not set up: fill the VITE_FIREBASE_* values in .env.");
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
+export const isFirebaseConfigured = Boolean(firebaseConfig.apiKey);
+
+if (!isFirebaseConfigured) {
+  console.warn("Firebase is not set up: fill the VITE_FIREBASE_* values in .env.");
+}
+
+// Initialize Firebase only when API key is configured so pages don't crash in local dev
+const app: FirebaseApp | null = isFirebaseConfigured ? initializeApp(firebaseConfig) : null;
 
 // Initialize Firebase Auth
-export const auth = getAuth(app);
+export const auth: Auth | null = app ? getAuth(app) : null;
 
 // Initialize Analytics (optional)
-export const analytics = firebaseConfig.measurementId && typeof window !== "undefined" ? getAnalytics(app) : null;
+export const analytics: Analytics | null =
+  app && firebaseConfig.measurementId && typeof window !== "undefined" ? getAnalytics(app) : null;
 
 // Configure Google Auth Provider
 export const googleProvider = new GoogleAuthProvider();

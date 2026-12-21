@@ -42,8 +42,7 @@ const Login = () => {
         localStorage.setItem("userLoggedIn", "true");
         setUserLoggedIn(true);
         toast.success("Google login successful!");
-        const needsOnboarding = res.data.data?.user?.account_status === 'INCOMPLETE';
-        setTimeout(() => navigate(needsOnboarding ? "/onboarding" : "/dashboard"), 1200);
+        navigate("/dashboard", { replace: true });
       }
     } catch (error) {
       console.error('Google login error:', error);
@@ -63,8 +62,7 @@ const Login = () => {
         localStorage.setItem("userLoggedIn", "true");
         setUserLoggedIn(true);
         toast.success("Facebook login successful!");
-        const needsOnboarding = res.data.data?.user?.account_status === 'INCOMPLETE';
-        setTimeout(() => navigate(needsOnboarding ? "/onboarding" : "/dashboard"), 1200);
+        navigate("/dashboard", { replace: true });
       }
     } catch (error) {
       console.error('Facebook login error:', error);
@@ -86,7 +84,7 @@ const Login = () => {
         localStorage.removeItem("userToken");
         localStorage.setItem("userLoggedIn", "true");
         setUserLoggedIn(true);
-        setTimeout(() => navigate("/dashboard"), 1200);
+        navigate("/dashboard", { replace: true });
       } else {
         const errorMsg = res.data.message || "Invalid credentials";
         setLoginError(errorMsg);
@@ -393,6 +391,17 @@ const Login = () => {
             </div>
 
 
+
+            <div className="text-end mb-3">
+              <button
+                type="button"
+                className="dh-signup-btn"
+                style={{ fontSize: "0.9rem" }}
+                onClick={() => navigate("/forgot-password")}
+              >
+                Forgot password?
+              </button>
+            </div>
 
             <button
               type="submit"

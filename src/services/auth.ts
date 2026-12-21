@@ -55,23 +55,18 @@ const handleAuthError = (error: unknown, provider: string): void => {
 
 // Google Sign-In
 export const signInWithGoogle = async (useRedirect = false): Promise<OAuthSignInResult> => {
+  if (!auth) {
+    toast.error('Social sign-in is not configured in this environment.');
+    throw new Error('Firebase is not configured.');
+  }
   try {
-    let result: UserCredential | null;
-    
     if (useRedirect) {
-      // Use redirect method for mobile or when popup is blocked
       await signInWithRedirect(auth, googleProvider);
-      result = await getRedirectResult(auth);
-      if (!result) {
-        throw new Error('Redirect result is null');
-      }
-    } else {
-      // Use popup method (default)
-      result = await signInWithPopup(auth, googleProvider);
+      throw new Error('Redirecting to Google sign-in...');
     }
-    
+    const result: UserCredential = await signInWithPopup(auth, googleProvider);
     const token = await result.user.getIdToken();
-    
+
     return {
       user: result.user,
       token,
@@ -79,12 +74,11 @@ export const signInWithGoogle = async (useRedirect = false): Promise<OAuthSignIn
       credential: OAuthProvider.credentialFromResult(result)
     };
   } catch (error: unknown) {
-    // If popup is blocked, try redirect method
     if (getErrorCode(error) === AuthErrorCodes.POPUP_BLOCKED && !useRedirect) {
       toast.info('Popup blocked. Redirecting to Google sign-in...');
       return signInWithGoogle(true);
     }
-    
+
     handleAuthError(error, 'Google');
     throw error;
   }
@@ -92,23 +86,18 @@ export const signInWithGoogle = async (useRedirect = false): Promise<OAuthSignIn
 
 // Facebook Sign-In
 export const signInWithFacebook = async (useRedirect = false): Promise<OAuthSignInResult> => {
+  if (!auth) {
+    toast.error('Social sign-in is not configured in this environment.');
+    throw new Error('Firebase is not configured.');
+  }
   try {
-    let result: UserCredential | null;
-    
     if (useRedirect) {
-      // Use redirect method for mobile or when popup is blocked
       await signInWithRedirect(auth, facebookProvider);
-      result = await getRedirectResult(auth);
-      if (!result) {
-        throw new Error('Redirect result is null');
-      }
-    } else {
-      // Use popup method (default)
-      result = await signInWithPopup(auth, facebookProvider);
+      throw new Error('Redirecting to Facebook sign-in...');
     }
-    
+    const result: UserCredential = await signInWithPopup(auth, facebookProvider);
     const token = await result.user.getIdToken();
-    
+
     return {
       user: result.user,
       token,
@@ -116,12 +105,11 @@ export const signInWithFacebook = async (useRedirect = false): Promise<OAuthSign
       credential: OAuthProvider.credentialFromResult(result)
     };
   } catch (error: unknown) {
-    // If popup is blocked, try redirect method
     if (getErrorCode(error) === AuthErrorCodes.POPUP_BLOCKED && !useRedirect) {
       toast.info('Popup blocked. Redirecting to Facebook sign-in...');
       return signInWithFacebook(true);
     }
-    
+
     handleAuthError(error, 'Facebook');
     throw error;
   }
@@ -129,6 +117,7 @@ export const signInWithFacebook = async (useRedirect = false): Promise<OAuthSign
 
 // Handle redirect result on app load
 export const handleRedirectResult = async (): Promise<OAuthSignInResult | null> => {
+  if (!auth) return null;
   try {
     const result = await getRedirectResult(auth);
     if (result) {
@@ -152,7 +141,7 @@ export const handleRedirectResult = async (): Promise<OAuthSignInResult | null> 
 export const signOut = async () => {
   try {
     await api.post('/auths/users/logout').catch(() => {});
-    await auth.signOut();
+    if (auth) await auth.signOut().catch(() => {});
     localStorage.removeItem('userToken');
     localStorage.removeItem('userLoggedIn');
     toast.success('Signed out successfully');

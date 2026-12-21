@@ -1,9 +1,13 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import api from "../../../services/api";
 import { toast } from "react-toastify";
+import { useAppData } from "../../../hooks/AppDataContext";
 import "bootstrap/dist/css/bootstrap.min.css";
 
 const KYCForm = () => {
+  const navigate = useNavigate();
+  const { refetchUserData } = useAppData();
   const [formData, setFormData] = useState({
     fullName: "",
     dob: "",
@@ -58,26 +62,29 @@ const KYCForm = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.idCard || !formData.utilityBill) {
-      toast.error("Please upload both required documents.");
+    if (!formData.idCard) {
+      toast.error("Please upload your ID document.");
       return;
     }
 
     setLoading(true);
     const data = new FormData();
-    // Append all form data
     data.append("fullName", formData.fullName);
     data.append("dob", formData.dob);
     data.append("address", formData.address);
     data.append("idCard", formData.idCard);
-    data.append("utilityBill", formData.utilityBill);
+    if (formData.utilityBill) {
+      data.append("utilityBill", formData.utilityBill);
+    }
 
     try {
       const res = await api.post("/kyc/submit", data, {
         headers: { "Content-Type": "multipart/form-data" },
       });
       if (res.status === 200 || res.data.success) {
-        toast.success("✅ KYC submitted successfully!");
+        toast.success("KYC submitted successfully!");
+        await refetchUserData?.();
+        navigate("/dashboard/wallet", { replace: true });
       } else {
         toast.error(res.data.message || "Failed to submit KYC");
       }
@@ -99,7 +106,7 @@ const KYCForm = () => {
           className="card shadow-lg mx-auto p-4 p-md-5"
           style={{ maxWidth: "600px", borderTop: "5px solid #c62828" }}
         >
-          <h3 className="fw-bold text-center text-light mb-3">
+          <h3 className="fw-bold text-center text-dark mb-3">
             Data Privacy Notice
           </h3>
           <p className="text-muted" style={{ lineHeight: "1.6" }}>
@@ -149,7 +156,7 @@ const KYCForm = () => {
           className="card shadow-lg mx-auto p-4 p-md-5"
           style={{ maxWidth: "600px", borderTop: "5px solid #c62828" }}
         >
-          <h3 className="fw-bold text-center text-light mb-3">
+          <h3 className="fw-bold text-center text-dark mb-3">
             KYC Verification
           </h3>
           <form onSubmit={handleSubmit}>
@@ -205,7 +212,7 @@ const KYCForm = () => {
               <input
                 type="file"
                 name="idCard"
-                accept="image/*"
+                accept="image/*,.pdf"
                 className="form-control rounded-3 py-2"
                 onChange={handleChange}
                 required
@@ -224,7 +231,7 @@ const KYCForm = () => {
 
             <div className="mb-3">
               <label className="form-label fw-semibold">
-                Upload Utility Document
+                Upload Utility Document <span className="text-muted fw-normal">(Optional)</span>
               </label>
               <p className="form-text text-muted mt-0 mb-1">
                 (e.g., Utility Bill showing your address)
@@ -232,10 +239,9 @@ const KYCForm = () => {
               <input
                 type="file"
                 name="utilityBill"
-                accept="image/*"
+                accept="image/*,.pdf"
                 className="form-control rounded-3 py-2"
                 onChange={handleChange}
-                required
               />
               {utilityBillPreview && (
                 <div className="mt-2 text-center">
@@ -251,7 +257,8 @@ const KYCForm = () => {
 
             <button
               type="submit"
-              className="btn btn-light w-100 py-2 fw-semibold rounded-3 mt-3"
+              className="btn w-100 py-2 fw-semibold rounded-3 mt-3 text-white"
+              style={{ backgroundColor: "#c62828" }}
               disabled={loading}
             >
               {loading ? "Submitting..." : "Submit KYC"}

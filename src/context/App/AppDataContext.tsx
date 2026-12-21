@@ -15,12 +15,32 @@ import { setFetchSessionExpiryHandler } from "../../services/fetchInterceptor";
 import { AppDataContext } from "../../hooks/AppDataContext";
 import type { ApiErrorShape, NotificationPayload, NotificationType, TaskItem, TaskProof, UserData } from "../../types";
 
+const safeParse = <T,>(key: string, fallback: T): T => {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
+const clearAuthStorage = () => {
+  try {
+    ["userToken", "userLoggedIn", "dh_user", "dh_tasks", "isAuth"].forEach((k) =>
+      localStorage.removeItem(k)
+    );
+    sessionStorage.clear();
+  } catch {
+    // ignore
+  }
+};
+
 const DEFAULT_USER_DATA: UserData = {
-  username: "tester",
+  username: "",
   balance: 0,
   currency: "NGN",
   isAuthenticated: false,
-  kyc: { status: "verified", date: new Date().toISOString() },
+  kyc: { status: "unverified", date: "" },
   tasks: [],
   notifications: [],
   transactions: [],
@@ -32,13 +52,13 @@ export default function AppDataProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   
   const [tasks, setTasks] = useState<TaskItem[]>(
-    () => JSON.parse(localStorage.getItem("dh_tasks") || "null") || []
+    () => safeParse<TaskItem[]>("dh_tasks", [])
   );
   const [userData, setUserData] = useState<UserData>(
-    () => JSON.parse(localStorage.getItem("dh_user") || "null") || DEFAULT_USER_DATA
+    () => safeParse<UserData>("dh_user", DEFAULT_USER_DATA)
   );
   const [userLoggedIn, setUserLoggedIn] = useState(
-    () => !!JSON.parse(localStorage.getItem("userLoggedIn") || "false")
+    () => !!safeParse<boolean>("userLoggedIn", false)
   );
   const [showKycModal, setShowKycModal] = useState(false);
 
@@ -46,9 +66,8 @@ export default function AppDataProvider({ children }: { children: ReactNode }) {
   const handleSessionExpiry = useCallback(() => {
     console.log('Session expired - logging out user');
     
-    // Clear all auth data
-    localStorage.clear();
-    sessionStorage.clear();
+    // Clear auth data only (preserve theme, dismissal flags, and task referral links)
+    clearAuthStorage();
     
     // Reset app state
     setUserLoggedIn(false);
@@ -83,6 +102,7 @@ export default function AppDataProvider({ children }: { children: ReactNode }) {
   }, [userData]);
 
   useEffect(() => {
+    if (!userLoggedIn) return;
     const fetchAllTasks = async () => {
       try {
         const res = await allTasks();
@@ -92,7 +112,7 @@ export default function AppDataProvider({ children }: { children: ReactNode }) {
       }
     };
     fetchAllTasks();
-  }, []);
+  }, [userLoggedIn]);
 
   useEffect(() => {
     if (!userLoggedIn || localStorage.getItem("userLoggedIn") !== "true") return;
@@ -111,8 +131,8 @@ export default function AppDataProvider({ children }: { children: ReactNode }) {
           currency,
           isAuthenticated: true,
           kyc: newUser.kyc || userData.kyc || {
-            status: "verified",
-            date: new Date().toISOString(),
+            status: "unverified",
+            date: "",
           },
           verifiedWorker: newUser.verifiedWorker || false,
           verifiedAdvertiser: newUser.verifiedAdvertiser || false,
@@ -201,15 +221,17 @@ export default function AppDataProvider({ children }: { children: ReactNode }) {
     try {
       const res = await myTasks();
       const raw = res.data?.data?.data || [];
-      const transformed: TaskProof[] = raw.map((item: { _id: string; task: TaskItem; approval_status?: string; title?: string; src?: string | string[] }) => ({
-        _id: item._id,
-        task_id: item.task._id,
-        submission_progress: item.approval_status?.toUpperCase() || "PENDING",
-        approval_status: item.approval_status,
-        task: item.task,
-        title: item.title,
-        src: item.src,
-      }));
+      const transformed: TaskProof[] = raw
+        .filter((item: { task?: TaskItem }) => Boolean(item?.task?._id))
+        .map((item: { _id: string; task: TaskItem; approval_status?: string; title?: string; src?: string | string[] }) => ({
+          _id: item._id,
+          task_id: item.task._id,
+          submission_progress: item.approval_status?.toUpperCase() || "PENDING",
+          approval_status: item.approval_status,
+          task: item.task,
+          title: item.title,
+          src: item.src,
+        }));
       setUserData((prev) => ({ ...prev, tasks: transformed }));
       return transformed;
     } catch (error) {
@@ -236,15 +258,18 @@ export default function AppDataProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     await api.post("/auths/users/logout").catch(() => {});
-    // Clear all localStorage and sessionStorage
-    localStorage.removeItem("userToken");
-    localStorage.clear();
-    sessionStorage.clear();
-    
+    clearAuthStorage();
     setUserLoggedIn(false);
     setUserData(DEFAULT_USER_DATA);
+    setTasks([]);
     showNotification("Logged out successfully", "success");
   }, [showNotification]);
+
+  const updateUserData = useCallback((patch: Partial<UserData> | ((prev: UserData) => UserData)) => {
+    setUserData((prev) =>
+      typeof patch === "function" ? patch(prev) : { ...prev, ...patch }
+    );
+  }, []);
 
   const refreshUserData = useCallback(async () => {
     try {
@@ -274,7 +299,7 @@ export default function AppDataProvider({ children }: { children: ReactNode }) {
       fetchMyTasks,
       submitTaskProof,
       logout,
-      updateUserData: setUserData,
+      updateUserData,
       addNotification: showNotification,
       recordTaskHistory: () => {},
       updateUserImageUrl: () => {},

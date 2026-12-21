@@ -43,11 +43,12 @@ export function WithdrawSheet({ open, onClose, balance, bankAccounts = [], onDon
     return Math.floor((amt / rate) * (1 - (opt.fx_fee_pct || 0) / 100) * 100) / 100;
   }, [opt, currency, amt, foreign]);
   if (!open) return null;
+  const minWithdrawal = opt ? (opt.effective_minimum_withdrawal ?? opt.minimum_withdrawal) : 0;
   const submit = async () => {
     if (!opt) return;
     if (!(amt > 0)) return toast.error("Enter an amount.");
     if (amt > balance) return toast.error("That's more than your balance.");
-    if (amt < opt.minimum_withdrawal) return toast.error(`The minimum withdrawal is ${money(opt.minimum_withdrawal)}. Use airtime, data, bills or credits for smaller amounts.`);
+    if (amt < minWithdrawal) return toast.error(`The minimum withdrawal is ${money(minWithdrawal)}. Use airtime, data, bills or credits for smaller amounts.`);
     if (foreign && !(/^\S+@\S+\.\S+$/.test(payee.trim()) || /^\d{10}$/.test(payee.trim()))) return toast.error("Enter a Payoneer or PayPal email, or a 10-digit domiciliary account number.");
     if (!foreign && !accountId) return toast.error("Add a bank account first.");
     setBusy(true);
@@ -66,7 +67,7 @@ export function WithdrawSheet({ open, onClose, balance, bankAccounts = [], onDon
       <button className="btn text-white fw-bold" style={{ background: "#c62828", minHeight: 44 }} disabled={busy || !opt} onClick={submit}>{busy ? "Sending…" : opt && !opt.kyc_approved ? "Request and verify ID" : "Withdraw"}</button>
     </>}>
       {!opt ? <p className="text-muted">Loading…</p> : <>
-        <p className="text-muted mb-2">Balance <strong>{money(balance)}</strong>. Minimum {money(opt.minimum_withdrawal)}.</p>
+        <p className="text-muted mb-2">Balance <strong>{money(balance)}</strong>. Minimum {money(minWithdrawal)}.</p>
         {!opt.kyc_approved && <div className="alert alert-warning py-2 small"><strong>Verify your ID to get paid.</strong> You can request now; the money is set aside and sent as soon as your ID is approved.</div>}
         <div className="row g-2">
           <div className="col-7"><label className="form-label small" htmlFor="wd-amt">Amount (₦)</label><input id="wd-amt" className="form-control" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={String(opt.minimum_withdrawal)} /></div>
@@ -91,15 +92,26 @@ const DISCOS = ["Ikeja Electric", "Eko Electric", "Abuja Electric", "Ibadan Elec
 export function CashoutSheet({ open, onClose, balance, onDone }) {
   const [opt, setOpt] = useState(null);
   const [kind, setKind] = useState("");
-  const [f, setF] = useState({ provider: "MTN", phone: "", amount: "", plan: "", meter: "", smartcard: "", package_code: "" });
+  const [f, setF] = useState({ provider: "MTN", phone: "", amount: "", plan: "", variation_code: "", meter: "", smartcard: "", package_code: "" });
   const [busy, setBusy] = useState(false);
   useEffect(() => { if (open) { setKind(""); getPayoutOptions().then((r) => setOpt(r.data?.data)).catch((e) => toast.error(errMsg(e, "Couldn't load options."))); } }, [open]);
   if (!open) return null;
+  const selectKind = (k) => {
+    const defaultProvider = k === "electricity" ? DISCOS[0] : k === "tv" ? "DStv" : "MTN";
+    setKind(k);
+    setF({ provider: defaultProvider, phone: "", amount: "", plan: "", variation_code: "", meter: "", smartcard: "", package_code: "" });
+  };
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const submit = async () => {
     setBusy(true);
     try {
-      const r = await cashout({ kind, ...f, amount: Number(f.amount) || undefined });
+      const payload = {
+        kind,
+        ...f,
+        ...(kind === "data" && { variation_code: f.variation_code || f.plan }),
+        amount: Number(f.amount) || undefined,
+      };
+      const r = await cashout(payload);
       toast.success(r.data?.message || "Done.");
       onDone?.(); onClose();
     } catch (e) { toast.error(errMsg(e, "That didn't go through.")); }
@@ -115,7 +127,7 @@ export function CashoutSheet({ open, onClose, balance, onDone }) {
         <div className="alert alert-warning small mb-0"><strong>Verify your ID first.</strong> Money can't leave your wallet until your ID is approved.</div>
       ) : !kind ? (<>
         <p className="text-muted">Balance <strong>{money(balance)}</strong>. These start from {money(opt.minimum_spend)}.</p>
-        <div className="d-grid gap-2">{avail.map(([k, l]) => <button key={k} className="btn btn-outline-secondary text-start py-3" onClick={() => setKind(k)}>{l}</button>)}</div>
+        <div className="d-grid gap-2">{avail.map(([k, l]) => <button key={k} className="btn btn-outline-secondary text-start py-3" onClick={() => selectKind(k)}>{l}</button>)}</div>
         {avail.length < OPTIONS.length && <p className="small text-muted mt-2 mb-0">Airtime, data and bills are coming soon.</p>}
       </>) : (<>
         {["airtime", "data"].includes(kind) && <><label className="form-label small" htmlFor="co-net">Network</label><select id="co-net" className="form-select mb-2" value={f.provider} onChange={set("provider")}>{NETWORKS.map((n) => <option key={n}>{n}</option>)}</select>
@@ -125,7 +137,9 @@ export function CashoutSheet({ open, onClose, balance, onDone }) {
           <label className="form-label small" htmlFor="co-m">Prepaid meter number</label><input id="co-m" className="form-control mb-2" inputMode="numeric" value={f.meter} onChange={set("meter")} />
           <label className="form-label small" htmlFor="co-ph2">Phone for the token SMS</label><input id="co-ph2" className="form-control mb-2" inputMode="tel" value={f.phone} onChange={set("phone")} /></>}
         {kind === "tv" && <><label className="form-label small" htmlFor="co-tv">Provider</label><select id="co-tv" className="form-select mb-2" value={f.provider} onChange={set("provider")}>{["DStv", "GOtv", "StarTimes"].map((n) => <option key={n}>{n}</option>)}</select>
-          <label className="form-label small" htmlFor="co-sc">Smartcard or IUC number</label><input id="co-sc" className="form-control mb-2" inputMode="numeric" value={f.smartcard} onChange={set("smartcard")} /></>}
+          <label className="form-label small" htmlFor="co-sc">Smartcard or IUC number</label><input id="co-sc" className="form-control mb-2" inputMode="numeric" value={f.smartcard} onChange={set("smartcard")} />
+          <label className="form-label small" htmlFor="co-pkg">Package code</label><input id="co-pkg" className="form-control mb-2" value={f.package_code} onChange={set("package_code")} placeholder="e.g. dstv-padi" />
+          <label className="form-label small" htmlFor="co-tv-ph">Phone number</label><input id="co-tv-ph" className="form-control mb-2" inputMode="tel" value={f.phone} onChange={set("phone")} placeholder="0803 555 0123" /></>}
         {kind === "credits" && <p className="small text-muted">Moves earnings into the employer account that uses your email, so you can run your own campaign. Credits can't be turned back into cash.</p>}
         {kind !== "data" && <><label className="form-label small" htmlFor="co-a">Amount (₦)</label><input id="co-a" className="form-control" inputMode="decimal" value={f.amount} onChange={set("amount")} placeholder={String(opt.minimum_spend)} /></>}
       </>)}

@@ -1,5 +1,5 @@
 import React, { useState, useRef } from "react";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import api from "../../../services/api";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "react-toastify/dist/ReactToastify.css";
@@ -73,7 +73,6 @@ export default function ForgotPassword() {
       className="d-flex justify-content-center align-items-center vh-100 bg-light"
       style={{ fontFamily: "Poppins, sans-serif" }}
     >
-      <ToastContainer position="top-center" theme="colored" autoClose={2200} />
       <div
         className="card shadow-lg p-4"
         style={{
@@ -82,7 +81,7 @@ export default function ForgotPassword() {
           borderTop: "5px solid #c62828",
         }}
       >
-        <h2 className="fw-bold text-center mb-3 text-light">Forgot Password</h2>
+        <h2 className="fw-bold text-center mb-3 text-dark">Forgot Password</h2>
         <form onSubmit={step === 1 ? handleSendOtp : handleResetPassword}>
           {/* Step 1: Enter email */}
           {step === 1 && (
@@ -101,7 +100,8 @@ export default function ForgotPassword() {
               />
               <button
                 type="submit"
-                className="btn btn-light w-100 fw-bold"
+                className="btn w-100 fw-bold text-white"
+                style={{ backgroundColor: "#c62828" }}
                 disabled={loading || !formFields.email}
               >
                 {loading ? (
@@ -158,7 +158,8 @@ export default function ForgotPassword() {
               </div>
               <button
                 type="submit"
-                className="btn btn-light w-100 fw-bold mt-1"
+                className="btn w-100 fw-bold mt-1 text-white"
+                style={{ backgroundColor: "#c62828" }}
                 disabled={
                   loading || !formFields.otp || !formFields.new_password
                 }
@@ -176,7 +177,7 @@ export default function ForgotPassword() {
           )}
         </form>
         <p className="text-center mt-3 mb-0">
-          <a href="/login" className="text-light fw-semibold">
+          <a href="/login" className="text-danger fw-semibold">
             Back to Login
           </a>
         </p>

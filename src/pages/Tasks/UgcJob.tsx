@@ -30,7 +30,13 @@ export default function UgcJob({ task, notify }) {
   const say = (m, t) => notify?.(m, t);
   const set = (k) => (e) => setF((p) => ({ ...p, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
 
-  const load = useCallback(() => api.get(`/tasks/${task._id}/ugc/mine`).then((r) => setData(r.data?.data)).catch(() => setData({ job: null, steps: [] })), [task._id]);
+  const load = useCallback(() => api.get(`/tasks/${task._id}/ugc/mine`).then((r) => {
+    const d = r.data?.data;
+    setData(d);
+    if (d?.job?.concept?.text) {
+      setF((p) => (p.concept ? p : { ...p, concept: d.job.concept.text }));
+    }
+  }).catch(() => setData({ job: null, steps: [] })), [task._id]);
   useEffect(() => { load(); }, [load]);
 
   const send = async (path: string, body: Record<string, unknown> | FormData, okMsg?: string, multipart?: boolean) => {
@@ -153,8 +159,8 @@ export default function UgcJob({ task, notify }) {
           <h3 className="h6 fw-bold">Your concept</h3>
           {job.concept?.decision === "changes" && <div className="alert alert-warning py-2 small">Employer's notes: {job.concept.note}</div>}
           <label className="form-label small" htmlFor="ugc-con">Your hook, what you'll show and how you'll get the key messages across</label>
-          <textarea id="ugc-con" className="form-control mb-2" rows={4} maxLength={1500} value={f.concept || job.concept?.text || ""} onChange={set("concept")} placeholder={"Hook: “I stopped buying sugary drinks…”\nThen: close-up of the pack, I pour a glass, first sip, honest reaction.\nMessages: no added sugar; Nigerian mangoes."} />
-          <button type="button" className="btn btn-danger" disabled={busy} onClick={() => send("concept", { text: f.concept || job.concept?.text || "" }, "Concept sent.")}>Send concept</button>
+          <textarea id="ugc-con" className="form-control mb-2" rows={4} maxLength={1500} value={f.concept} onChange={set("concept")} placeholder={"Hook: “I stopped buying sugary drinks…”\nThen: close-up of the pack, I pour a glass, first sip, honest reaction.\nMessages: no added sugar; Nigerian mangoes."} />
+          <button type="button" className="btn btn-danger" disabled={busy} onClick={() => send("concept", { text: f.concept }, "Concept sent.")}>Send concept</button>
         </div>
       )}
 

@@ -216,8 +216,12 @@ export default function Header() {
                 }}
               />
               <div className="mt-2">
-                <button className="btn btn-outline-light btn-sm rounded-pill px-3">
-                  Change Avatar
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary btn-sm rounded-pill px-3"
+                  onClick={() => handleNavigate("/dashboard/settings")}
+                >
+                  Edit Profile
                 </button>
               </div>
             </div>
@@ -253,7 +257,7 @@ export default function Header() {
             <div className="px-4 py-3 border-bottom">
               <VerificationBadge 
                 type="worker" 
-                verified={userData.kyc?.is_approved && userData.verifiedWorker} 
+                verified={Boolean(userData.kyc?.is_approved)} 
                 size="md" 
               />
             </div>

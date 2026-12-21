@@ -70,7 +70,7 @@ export default function Transactions() {
     );
   }
 
-  if (!transactions?.length)
+  if (!transactions?.length && !search)
     return (
       <div
         className="d-flex flex-column justify-content-center align-items-center text-center min-vh-100 p-4"
@@ -169,7 +169,7 @@ export default function Transactions() {
                     onClick={() => openModal(t)}
                   >
                     <td style={{ color: primary, border: "none" }}>
-                      {t.reference.slice(-8)}
+                      {(t.reference || "").slice(-8) || "—"}
                     </td>
                     <td style={{ color: muted, border: "none" }}>
                       {new Date(t.createdAt).toLocaleDateString()}
@@ -195,7 +195,7 @@ export default function Transactions() {
                       {t.type === "Credit" ? "+" : "-"}₦{t.amount.toLocaleString()}
                     </td>
                     <td style={{ border: "none", color: textColor }}>
-                      {t.description.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())}
+                      {(t.description || "").replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase()) || "Transaction"}
                     </td>
                   </tr>
                 ))}
@@ -297,7 +297,7 @@ export default function Transactions() {
                   <strong>Date:</strong> {new Date(selectedTransaction.createdAt).toLocaleString()}
                 </p>
                 <p>
-                  <strong>Description:</strong> {selectedTransaction.description.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())}
+                  <strong>Description:</strong> {(selectedTransaction.description || "").replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase()) || "Transaction"}
                 </p>
                 {selectedTransaction.metadata?.fees !== undefined && (
                   <p>
@@ -307,7 +307,7 @@ export default function Transactions() {
               </div>
               <div className="modal-footer border-0">
                 <button
-                  className="btn btn-outline-light rounded-pill px-4"
+                  className="btn btn-outline-secondary rounded-pill px-4"
                   onClick={closeModal}
                 >
                   Close

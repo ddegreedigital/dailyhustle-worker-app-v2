@@ -795,7 +795,7 @@ export default function TaskDetails() {
                   htmlFor="confirmCheck"
                 >
                   ⚠️ By ticking this box, you confirm you've completed the job
-                  correctly as instructed. Otuside, check your submission before
+                  correctly as instructed. Please check your submission before
                   submitting. Submitting "Done" without completing all work will
                   result in rejection and potential account suspension.
                 </label>

@@ -32,7 +32,7 @@ self.addEventListener("fetch", (e) => {
   if (req.mode === "navigate") {
     e.respondWith(
       fetch(req)
-        .then((res) => { const copy = res.clone(); caches.open(VERSION).then((c) => c.put("/index.html", copy)); return res; })
+        .then((res) => { if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put("/index.html", copy)); } return res; })
         .catch(async () => (await caches.match("/index.html")) || (await caches.match("/offline.html"))),
     );
     return;

@@ -63,7 +63,7 @@ export default function Notifications(_props: { show?: boolean; onHide?: () => v
         <button
           className="btn btn-success fw-semibold rounded-pill"
           style={{ backgroundColor: primary, borderColor: primary }}
-          onClick={() => navigate("/tasks")}
+          onClick={() => navigate("/dashboard/tasks")}
         >
           <i className="bi bi-plus-circle me-2"></i>
           Start Earning Tasks
@@ -111,9 +111,9 @@ export default function Notifications(_props: { show?: boolean; onHide?: () => v
     }
     setSelectedNotificationId(notification.id);
     if (notification.category === "task" && notification.taskId) {
-      navigate("/tasks?tab=my");
+      navigate("/dashboard/tasks");
     } else if (notification.category === "funding" && notification.taskId) {
-      navigate("/tasks?tab=my");
+      navigate("/dashboard/tasks");
     }
   };
 
