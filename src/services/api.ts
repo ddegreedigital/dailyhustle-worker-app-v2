@@ -7,7 +7,9 @@ import axios from "axios";
 const api = axios.create({
   baseURL:
     import.meta.env.VITE_API_BASE_URL ||
-    "https://daily-hustle-backend-05mi.onrender.com/api/v1",
+    (import.meta.env.PROD
+      ? "/api/v1"
+      : "https://daily-hustle-backend-05mi.onrender.com/api/v1"),
   timeout: 120000, // 120 seconds
   withCredentials: true,
   headers: {
