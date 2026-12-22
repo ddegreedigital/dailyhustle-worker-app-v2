@@ -233,7 +233,7 @@ export default function App() {
         toastClassName="custom-toast"
       />
 
-      <style jsx global>{`
+      <style>{`
         .custom-toast {
           font-family: "Poppins", system-ui, sans-serif !important;
           border-radius: 12px !important;

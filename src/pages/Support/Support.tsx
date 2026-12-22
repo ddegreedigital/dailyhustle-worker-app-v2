@@ -1,82 +1,39 @@
 import React, { useState } from "react";
-import { useTheme } from "../../hooks/useThemeContext";
 import { useAppData } from "../../hooks/AppDataContext";
 import { toast } from "react-toastify";
 
 export default function Support() {
-  const { theme } = useTheme();
   const { userData, addNotification, recordTaskHistory } = useAppData();
 
-  const [activeTab, setActiveTab] = useState("faq");
-  const [searchQuery, setSearchQuery] = useState("");
   const [ticketSubject, setTicketSubject] = useState("");
   const [ticketMessage, setTicketMessage] = useState("");
   const [loading, setLoading] = useState(false);
-  const [openFAQ, setOpenFAQ] = useState(null);
 
-  const isDark = theme === "dark";
-  const cardBg = isDark ? "#1c1c1e" : "#ffffff";
-  const containerBg = isDark ? "#121212" : "#f8f9fa";
-  const textColor = isDark ? "#f8f9fa" : "#212529";
-  const labelColor = isDark ? "#adb5bd" : "#5f6670";
-  const borderColor = isDark ? "#333" : "#dee2e6";
-  const primary = "var(--dh-red)";
-  const gradientBg = isDark
-    ? "linear-gradient(135deg, #640000, #240000)"
-    : "linear-gradient(135deg, var(--dh-red), #ff4d4d)";
+  const { username = "User" } = (userData || {}) as Record<string, any>;
 
-  const { username = "User", email = "" } = userData || {};
-
-  // Tabs
-  const tabs = [
-    { id: "faq", icon: "question-circle", title: "FAQ" },
-    { id: "tickets", icon: "ticket-detailed", title: "Support Tickets" },
-    { id: "contact", icon: "telephone", title: "Contact" },
-  ];
-
-  // FAQ static data (could come from backend later)
   const faqData = [
     {
-      id: 1,
-      question: "How do I complete my first task?",
-      answer:
-        "Go to Dashboard → Pick any task → Tap 'Start' → Follow instructions → Submit proof. Earn instantly!",
-      category: "tasks",
+      q: "How do I complete my first task?",
+      a: "Go to Dashboard → Pick any task → Tap 'View task' → Follow instructions → Submit proof. Earn as soon as it is approved!",
     },
     {
-      id: 2,
-      question: "What's the minimum withdrawal amount?",
-      answer:
-        "Your Wallet shows the current minimum. Complete KYC first, then withdraw to bank or mobile money. If you hit the Rolling Jacket by getting enough tasks approved in a row, you can withdraw any amount once, with no minimum.",
-      category: "payments",
+      q: "What's the minimum withdrawal amount?",
+      a: "Your Wallet shows the current minimum. Complete KYC first, then withdraw to bank or cash out to airtime/data. If you hit the Rolling Jacket by getting enough tasks approved in a row, you can withdraw any amount once, with no minimum.",
     },
     {
-      id: 3,
-      question: "How do referrals work?",
-      answer:
-        "Share your link → Friend signs up → Completes a task → You earn ₦500 instantly!",
-      category: "referrals",
+      q: "How do referrals work?",
+      a: "Share your code or special task link → Friend signs up → Completes a task → You earn a referral reward!",
     },
     {
-      id: 4,
-      question: "Why can't I withdraw my earnings?",
-      answer:
-        "You need: 1) KYC Verified ✅ 2) Enough balance to meet the minimum shown in your Wallet — or an unlocked Rolling Jacket. Then try again in Wallet.",
-      category: "payments",
+      q: "Why can't I withdraw my earnings?",
+      a: "You need an approved KYC, a bank account and at least the minimum withdrawal, unless you have unlocked the rolling jacket.",
     },
   ];
 
-  const filteredFAQ = faqData.filter(
-    (faq) =>
-      faq.question.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      faq.answer.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
-  // Submit support ticket
-  const submitTicket = async (e) => {
+  const submitTicket = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!ticketSubject || !ticketMessage) {
-      toast.error("❌ Please fill subject & message!");
+      toast.error("Please fill subject & message.");
       return;
     }
     setLoading(true);
@@ -89,285 +46,117 @@ export default function Support() {
         category: "support",
       });
       recordTaskHistory("support", "ticket_created", `Support ticket #${ticketId}`);
-      
-      toast.success("✅ Ticket submitted! Expect a reply within 2hrs.");
+
+      toast.success("Ticket submitted! Expect a reply within 2hrs.");
       setTicketSubject("");
       setTicketMessage("");
       setLoading(false);
     }, 1500);
   };
 
-  // Quick contact buttons
-  const quickContact = (method) => {
-    switch (method) {
-      case "whatsapp":
-        recordTaskHistory("support", "contact_whatsapp", "Opened WhatsApp chat");
-        window.open("https://wa.me/2347035802057?text=Hi Daily Hustle Team!");
-        break;
-      case "email":
-        recordTaskHistory("support", "contact_email", "Opened support email");
-        window.location.href = `mailto:support@dailyhustle.com?subject=Help Needed&body=Hi, I'm ${username}`;
-        break;
-      default:
-        toast.info("Coming soon!");
-    }
-  };
-
-  // --------------------------- Render Components ----------------------------
-
-  const renderFAQTab = () => (
+  return (
     <div>
-      <div className="mb-4">
-        <div
-          className="input-group"
-          style={{
-            backgroundColor: cardBg,
-            border: `1px solid ${borderColor}`,
-            borderRadius: "12px",
-          }}
-        >
-          <span
-            className="input-group-text bg-transparent border-0"
-            style={{ color: labelColor }}
-          >
-            <i className="bi bi-search"></i>
-          </span>
-          <input
-            type="text"
-            className="form-control border-0"
-            placeholder="Search FAQ..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            style={{
-              backgroundColor: "transparent",
-              color: textColor,
-            }}
-          />
+      {/* Exact prototype supportView() */}
+      <div className="ph">
+        <div>
+          <h1>Support</h1>
+          <p>We usually reply within a few hours, every day.</p>
         </div>
       </div>
 
-      {filteredFAQ.map((faq, i) => (
-        <div
-          key={faq.id}
-          className="rounded-4 mb-3 shadow-sm"
-          style={{
-            backgroundColor: cardBg,
-            border: `1px solid ${borderColor}`,
-          }}
-        >
-          <div
-            className="p-3 d-flex justify-content-between align-items-center"
-            onClick={() => setOpenFAQ(openFAQ === i ? null : i)}
-            style={{ cursor: "pointer" }}
-          >
-            <h3 className="h6 fw-semibold mb-0" style={{ color: textColor }}>
-              {faq.question}
-            </h3>
-            <i
-              className={`bi ${
-                openFAQ === i ? "bi-chevron-up" : "bi-chevron-down"
-              }`}
-              style={{ color: labelColor }}
-            ></i>
-          </div>
-          {openFAQ === i && (
-            <div
-              className="p-3"
-              style={{
-                backgroundColor: isDark ? "#2a2a2d" : "#f8f9fa",
-                borderTop: `1px solid ${borderColor}`,
-              }}
-            >
-              <p className="mb-0" style={{ color: labelColor }}>
-                {faq.answer}
-              </p>
-            </div>
-          )}
-        </div>
-      ))}
-    </div>
-  );
-
-  const renderTicketsTab = () => (
-    <div>
-      <h2 className="h6 fw-bold mb-3" style={{ color: textColor }}>
-        <i className="bi bi-ticket me-2"></i>Submit a Support Ticket
-      </h2>
-      <form onSubmit={submitTicket}>
-        <div className="mb-3">
-          <label className="form-label fw-semibold" style={{ color: textColor }}>
-            Subject
-          </label>
-          <input
-            type="text"
-            value={ticketSubject}
-            onChange={(e) => setTicketSubject(e.target.value)}
-            className="form-control rounded-3 py-2"
-            style={{
-              backgroundColor: cardBg,
-              color: textColor,
-              borderColor: borderColor,
-            }}
-            required
-          />
-        </div>
-        <div className="mb-4">
-          <label className="form-label fw-semibold" style={{ color: textColor }}>
-            Message
-          </label>
-          <textarea
-            value={ticketMessage}
-            onChange={(e) => setTicketMessage(e.target.value)}
-            rows={4}
-            className="form-control rounded-3"
-            style={{
-              backgroundColor: cardBg,
-              color: textColor,
-              borderColor: borderColor,
-            }}
-            required
-          />
-        </div>
-        <button
-          type="submit"
-          disabled={loading}
-          className="btn w-100 fw-bold py-3 rounded-pill"
-          style={{ background: gradientBg, color: "#fff" }}
-        >
-          {loading ? (
-            <>
-              <span className="spinner-border spinner-border-sm me-2"></span>
-              Submitting...
-            </>
-          ) : (
-            <>
-              <i className="bi bi-send me-2"></i>Submit Ticket
-            </>
-          )}
-        </button>
-      </form>
-    </div>
-  );
-
-  const renderChatTab = () => (
-    <div className="text-center py-5">
-      <i className="bi bi-chat-dots fs-1 mb-3" style={{ color: primary }}></i>
-      <h2 className="h5 fw-bold mb-2" style={{ color: textColor }}>
-        Live Chat Coming Soon 🚀
-      </h2>
-      <button
-        className="btn fw-semibold px-4 py-2 rounded-pill text-white"
-        style={{ background: gradientBg }}
-        onClick={() => {
-          addNotification({
-            title: "Chat Reminder",
-            message: "We’ll notify you once chat launches.",
-            type: "info",
-            category: "support",
-          });
-          recordTaskHistory("support", "chat_notify_me", "User requested chat alert");
-          toast.info("💬 We’ll notify you soon!");
-        }}
-      >
-        Notify Me
-      </button>
-    </div>
-  );
-
-  const renderContactTab = () => (
-    <div className="row g-4">
-      {[
-        {
-          method: "whatsapp",
-          icon: "whatsapp",
-          title: "WhatsApp",
-          desc: "Instant assistance (24/7)",
-          color: "#25D366",
-        },
-        {
-          method: "email",
-          icon: "envelope",
-          title: "Email Support",
-          desc: "Reach us anytime",
-          color: primary,
-        },
-      ].map((item, i) => (
-        <div className="col-md-6" key={i}>
-          <div
-            className="p-4 text-center rounded-4 shadow-sm cursor-pointer"
-            style={{
-              backgroundColor: cardBg,
-              border: `2px solid ${item.color}`,
-              transition: "0.3s ease",
-            }}
-            onClick={() => quickContact(item.method)}
-            onMouseEnter={(e) =>
-              (e.currentTarget.style.transform = "scale(1.03)")
+      {/* Contact cards first — exact prototype order */}
+      <div className="dh-grid g2" style={{ marginBottom: 14 }}>
+        <div className="dh-card">
+          <h2>Chat on WhatsApp</h2>
+          <p className="dh-mute" style={{ margin: "0 0 12px" }}>
+            Fastest for task and payment questions.
+          </p>
+          <a
+            className="dh-btn p"
+            href={`https://wa.me/2347035802057?text=${encodeURIComponent("Hi Daily Hustle Team!")}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() =>
+              recordTaskHistory("support", "contact_whatsapp", "Opened WhatsApp chat")
             }
-            onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
           >
-            <i
-              className={`bi bi-${item.icon} fs-2 mb-2`}
-              style={{ color: item.color }}
-            ></i>
-            <h3 className="h6 fw-bold mb-1" style={{ color: textColor }}>
-              {item.title}
-            </h3>
-            <small style={{ color: labelColor }}>{item.desc}</small>
-          </div>
+            Open WhatsApp
+          </a>
+          <p className="dh-sm dh-mute" style={{ margin: "8px 0 0" }}>
+            +2347035802057
+          </p>
         </div>
-      ))}
-    </div>
-  );
 
-  return (
-    <div
-      className="p-4"
-      style={{
-        backgroundColor: containerBg,
-        color: textColor,
-        minHeight: "100vh",
-      }}
-    >
-      {/* Header */}
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <div>
-          <h1 className="fw-bold mb-1" style={{ color: primary }}>
-            💬 Support Center
-          </h1>
-          <p style={{ color: labelColor, margin: 0 }}>
-            We're always here to help, {username}!
+        <div className="dh-card">
+          <h2>Email us</h2>
+          <p className="dh-mute" style={{ margin: "0 0 12px" }}>
+            For account, KYC and data requests.
+          </p>
+          <a
+            className="dh-btn"
+            href={`mailto:support@dailyhustle.com?subject=Help Needed&body=${encodeURIComponent(`Hi, I'm ${username}`)}`}
+            onClick={() =>
+              recordTaskHistory("support", "contact_email", "Opened support email")
+            }
+          >
+            Write an email
+          </a>
+          <p className="dh-sm dh-mute" style={{ margin: "8px 0 0" }}>
+            support@dailyhustle.com
           </p>
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="mb-4 d-flex justify-content-center flex-wrap gap-2">
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            className={`btn rounded-pill px-4 fw-bold ${
-              activeTab === tab.id ? "shadow text-white" : ""
-            }`}
-            style={{
-              backgroundColor:
-                activeTab === tab.id ? primary : "transparent",
-              color: activeTab === tab.id ? "#fff" : textColor,
-              border: `1px solid ${activeTab === tab.id ? primary : borderColor}`,
-            }}
-            onClick={() => setActiveTab(tab.id)}
+      {/* Common questions using native <details> — exact prototype */}
+      <div className="dh-card" style={{ marginBottom: 14 }}>
+        <h2>Common questions</h2>
+        {faqData.map((item) => (
+          <details
+            key={item.q}
+            style={{ borderBottom: "1px solid var(--line)", padding: "10px 0" }}
           >
-            <i className={`bi bi-${tab.icon} me-2`}></i>
-            {tab.title}
-          </button>
+            <summary style={{ cursor: "pointer", fontWeight: 600 }}>
+              {item.q}
+            </summary>
+            <p className="dh-mute" style={{ margin: "8px 0 0" }}>
+              {item.a}
+            </p>
+          </details>
         ))}
       </div>
 
-      {/* Main Content */}
-      <div className="rounded-4 p-4 shadow-sm" style={{ backgroundColor: cardBg }}>
-        {activeTab === "faq" && renderFAQTab()}
-        {activeTab === "tickets" && renderTicketsTab()}
-        {activeTab === "contact" && renderContactTab()}
+      {/* Support tickets card (matches prototype ticketsCard() below FAQ) */}
+      <div className="dh-card">
+        <h2>Submit a support ticket</h2>
+        <form onSubmit={submitTicket} style={{ maxWidth: 640 }}>
+          <div className="dh-field">
+            <label htmlFor="support-subject">Subject</label>
+            <input
+              id="support-subject"
+              type="text"
+              value={ticketSubject}
+              onChange={(e) => setTicketSubject(e.target.value)}
+              className="dh-inp"
+              placeholder="Short summary of your issue"
+              required
+            />
+          </div>
+          <div className="dh-field">
+            <label htmlFor="support-message">Message</label>
+            <textarea
+              id="support-message"
+              value={ticketMessage}
+              onChange={(e) => setTicketMessage(e.target.value)}
+              rows={4}
+              className="dh-inp"
+              placeholder="Include the task title or transaction reference if helpful"
+              required
+            />
+          </div>
+          <button type="submit" disabled={loading} className="dh-btn p">
+            {loading ? "Submitting..." : "Submit ticket"}
+          </button>
+        </form>
       </div>
     </div>
   );

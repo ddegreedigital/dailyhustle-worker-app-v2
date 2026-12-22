@@ -13,7 +13,7 @@ export default function LoadingSpinner({ size = "md", text = "Loading..." }) {
 
   return (
     <>
-      <style jsx>{`
+      <style>{`
         .loading-container {
           display: flex;
           flex-direction: column;

@@ -1,47 +1,54 @@
-// src/pages/Wallet/Wallet.jsx
 import React, { useState, useEffect } from "react";
-import { useTheme } from "../../hooks/useThemeContext";
 import { useAppData } from "../../hooks/AppDataContext";
-import { toast } from "react-toastify";
-import { useNavigate } from "react-router-dom";
-import { getTransactions, getRollingJacket, getPayoutOptions } from "../../services/services";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import {
+  getTransactions,
+  getRollingJacket,
+  getPayoutOptions,
+} from "../../services/services";
 import { WithdrawSheet, CashoutSheet, HeldWithdrawals } from "./PayoutPanel";
 
+function txStatusBadge(status?: string) {
+  const s = String(status || "success").toLowerCase();
+  if (s === "success" || s === "completed" || s === "approved") return ["Successful", "bd ok"];
+  if (s === "pending" || s === "held_kyc") return [s === "held_kyc" ? "Held (KYC)" : "Pending", "bd wa"];
+  return [status || "Failed", "bd no"];
+}
+
 export default function Wallet() {
-  const { theme } = useTheme();
   const { userData, refreshUserData, setShowKycModal } = useAppData();
-  const [showCashout, setShowCashout] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [showCashout, setShowCashout] = useState(() => searchParams.get("cashout") === "1");
   const [minSpend, setMinSpend] = useState(200);
   const navigate = useNavigate();
 
   const [showModal, setShowModal] = useState(false);
   const [showBalance, setShowBalance] = useState(true);
-  const [transactions, setTransactions] = useState([]);
+  const [transactions, setTransactions] = useState<any[]>([]);
   const [transactionsLoading, setTransactionsLoading] = useState(true);
-  const [rollingJacket, setRollingJacket] = useState(null);
+  const [rollingJacket, setRollingJacket] = useState<any>(null);
 
-  const isDark = theme === "dark";
-  const card = isDark ? "#1c1c1e" : "#ffffff";
-  const bg = isDark ? "#121212" : "#f8f9fa";
-  const text = isDark ? "#f8f9fa" : "#212529";
-  const label = isDark ? "#adb5bd" : "#5f6670";
-  const border = isDark ? "#333" : "#dee2e6";
-  const primary = "var(--dh-red)";
-
-  const { balance = 0, bank_accounts = [] } = userData;
-  // The backend is the source of truth for both numbers; these only stand in
-  // until the rolling jacket status comes back.
+  const { balance = 0, bank_accounts = [] } = (userData || {}) as Record<string, any>;
   const minWithdraw = rollingJacket?.minimum_withdrawal ?? 1000;
-  // A worker who has hit the rolling jacket may take out any amount once.
-  const jacketUnlocked = rollingJacket?.can_withdraw_any_amount === true;
-  // Unverified workers can still request: the money is held until the ID is approved.
+  const jacketOn = rollingJacket?.is_enabled !== false;
+  const jacketTarget = rollingJacket?.target_rolls ?? 5;
+  const jacketCurrent = rollingJacket?.current_rolls ?? 0;
+  const jacketUnlocked = rollingJacket?.can_withdraw_any_amount === true || rollingJacket?.is_unlocked === true;
   const canWithdraw = jacketUnlocked ? balance >= minSpend : balance >= minWithdraw;
 
-  // Fetch recent transactions
+  useEffect(() => {
+    if (searchParams.get("cashout") === "1") {
+      setShowCashout(true);
+      const next = new URLSearchParams(searchParams);
+      next.delete("cashout");
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
+
   const fetchTransactions = async () => {
     try {
       setTransactionsLoading(true);
-      const response = await getTransactions(1, 5);
+      const response = await getTransactions(1, 6);
       const responseData = response.data?.data;
       if (responseData) {
         setTransactions(responseData.data || []);
@@ -65,188 +72,251 @@ export default function Wallet() {
   useEffect(() => {
     fetchTransactions();
     fetchRollingJacket();
-    getPayoutOptions().then((r) => setMinSpend(r.data?.data?.minimum_spend || 200)).catch(() => {});
+    getPayoutOptions()
+      .then((r) => setMinSpend(r.data?.data?.minimum_spend || 200))
+      .catch(() => {});
   }, []);
-  const afterPayout = () => { fetchTransactions(); fetchRollingJacket(); if (refreshUserData) refreshUserData(); };
+
+  const afterPayout = () => {
+    fetchTransactions();
+    fetchRollingJacket();
+    if (refreshUserData) refreshUserData();
+  };
+
+  const primaryBank =
+    Array.isArray(bank_accounts) && bank_accounts.length > 0
+      ? bank_accounts.find((b: any) => b.is_default || b.is_primary) || bank_accounts[0]
+      : null;
 
   return (
-    <div
-      className="min-vh-100 py-4 px-3"
-      style={{ background: bg, color: text }}
-    >
-      <h1 className="h2 fw-bold mb-3" style={{ color: primary }}>
-        Wallet & Earnings
-      </h1>
-      <p style={{ color: label }}>Manage your transfers securely</p>
-      <HeldWithdrawals transactions={transactions} onChanged={afterPayout} onVerify={() => (setShowKycModal ? setShowKycModal(true) : navigate("/kyc"))} />
-
-      {/* Balance Card */}
-      <div
-        className="p-4 rounded-4 shadow-sm mb-4"
-        style={{ background: card, border: `1px solid ${border}` }}
-      >
-        <div className="d-flex justify-content-between align-items-center">
-          <h2 className="h5" style={{ color: label }}>Balance</h2>
-          <i
-            className={`bi ${showBalance ? "bi-eye-slash" : "bi-eye"}`}
-            style={{ cursor: "pointer", color: label }}
-            onClick={() => setShowBalance(!showBalance)}
-          ></i>
+    <div>
+      {/* Exact prototype header */}
+      <div className="ph">
+        <div>
+          <h1>Wallet and earnings</h1>
+          <p>Manage your transfers securely.</p>
         </div>
-        <div className="h1 fw-bold mb-3" style={{ color: primary }}>
-          {showBalance ? `₦${balance.toLocaleString()}` : "₦•••••"}
-        </div>
+        <button
+          type="button"
+          className="dh-btn p"
+          disabled={!canWithdraw}
+          title={
+            !canWithdraw
+              ? `You need at least ₦${Number(minWithdraw).toLocaleString()} to withdraw, or hit the rolling jacket`
+              : "Withdraw funds"
+          }
+          onClick={() => setShowModal(true)}
+        >
+          Withdraw
+        </button>
+      </div>
 
-        {/* Rolling jacket: either the minimum is waived, or we say how far off
-            the worker is from waiving it. */}
-        {rollingJacket?.is_enabled !== false && rollingJacket && (
-          <div
-            className="d-flex align-items-center gap-2 p-3 rounded-3 mb-3"
-            style={{
-              background: jacketUnlocked
-                ? "rgba(245, 165, 36, 0.12)"
-                : isDark
-                  ? "rgba(255,255,255,0.04)"
-                  : "rgba(0,0,0,0.03)",
-              border: `1px solid ${jacketUnlocked ? "#f5a524" : border}`,
-            }}
-          >
-            <span style={{ fontSize: "1.3rem" }}>
-              {jacketUnlocked ? "🏆" : "🎽"}
-            </span>
-            <div style={{ fontSize: "0.85rem" }}>
-              {jacketUnlocked ? (
-                <>
-                  <strong>Rolling jacket unlocked.</strong> Withdraw any amount
-                  this once — the ₦{minWithdraw.toLocaleString()} minimum does
-                  not apply.
-                </>
-              ) : (
-                <>
-                  <strong>
-                    {rollingJacket.rolls_remaining} more approved task
-                    {rollingJacket.rolls_remaining === 1 ? "" : "s"} in a row
-                  </strong>{" "}
-                  ({rollingJacket.current_rolls}/{rollingJacket.target_rolls})
-                  and you can withdraw any amount. Minimum right now is ₦
-                  {minWithdraw.toLocaleString()}.
-                </>
-              )}
-            </div>
+      <HeldWithdrawals
+        transactions={transactions}
+        onChanged={afterPayout}
+        onVerify={() =>
+          setShowKycModal ? setShowKycModal(true) : navigate("/kyc")
+        }
+      />
+
+      {/* Exact prototype 4-card grid */}
+      <div className="dh-grid g4" style={{ marginBottom: 14 }}>
+        {/* 1. Balance Hero */}
+        <div className="dh-card kpi hero">
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <small>Balance</small>
+            <button
+              type="button"
+              className="hero-eye"
+              style={{ width: 28, height: 28 }}
+              onClick={() => setShowBalance(!showBalance)}
+              aria-label={showBalance ? "Hide balance" : "Show balance"}
+            >
+              <i className={`bi ${showBalance ? "bi-eye-slash" : "bi-eye"}`} style={{ fontSize: 14 }} />
+            </button>
           </div>
-        )}
+          <b>
+            {showBalance
+              ? `₦${Number(balance || 0).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+              : "₦•••••"}
+          </b>
+          <span>
+            {jacketUnlocked && jacketOn
+              ? "Rolling jacket unlocked: you can withdraw any amount once."
+              : `Minimum withdrawal ₦${Number(minWithdraw).toLocaleString()}`}
+          </span>
+        </div>
 
-        <div className="d-flex gap-2 flex-wrap">
+        {/* 2. Streak unlock (.jack) */}
+        <div className="dh-card">
+          <div className="dh-row" style={{ justifyContent: "space-between", alignItems: "center" }}>
+            <h3>Streak unlock</h3>
+            {jacketOn && (
+              jacketUnlocked ? (
+                <span className="bd ok">Unlocked</span>
+              ) : (
+                <span className="bd wa">
+                  {Math.min(jacketCurrent, jacketTarget)} / {jacketTarget}
+                </span>
+              )
+            )}
+          </div>
+          {!jacketOn ? (
+            <p className="dh-sm dh-mute" style={{ margin: "8px 0 0" }}>
+              Switched off by DailyHustle right now.
+            </p>
+          ) : (
+            <>
+              <div className="jack">
+                {Array.from({ length: Math.max(1, jacketTarget) }, (_, i) => (
+                  <i
+                    key={i}
+                    className={i < jacketCurrent || jacketUnlocked ? "on" : ""}
+                  />
+                ))}
+              </div>
+              <p className="dh-sm dh-mute" style={{ margin: 0 }}>
+                {jacketUnlocked
+                  ? "Withdraw any amount once, even below the minimum."
+                  : `${Math.max(0, jacketTarget - jacketCurrent)} more approval${jacketTarget - jacketCurrent === 1 ? "" : "s"} in a row unlocks any amount.`}
+              </p>
+            </>
+          )}
+        </div>
+
+        {/* 3. Airtime or data */}
+        <div className="dh-card">
+          <h3>Airtime or data</h3>
+          <p className="dh-sm dh-mute" style={{ margin: "6px 0 10px" }}>
+            Cash out from ₦{Number(minSpend).toLocaleString()}, even below the bank minimum. MTN, Airtel, Glo and 9mobile.
+          </p>
           <button
-            className="btn rounded-pill fw-bold text-white px-4"
-            style={{
-              background: primary,
-              cursor: canWithdraw ? "pointer" : "not-allowed",
-              opacity: canWithdraw ? 1 : 0.6,
-            }}
-            disabled={!canWithdraw}
-            title={
-              !canWithdraw
-                  ? `You need at least ₦${minWithdraw.toLocaleString()} to withdraw, or hit the rolling jacket`
-                  : "Withdraw funds"
-            }
-            onClick={() => setShowModal(true)}
-          >
-            <i className="bi bi-arrow-down-circle me-1"></i>Withdraw
-          </button>
-          <button
-            className="btn btn-outline-danger rounded-pill fw-bold px-4"
+            type="button"
+            className="dh-btn p s"
+            style={{ marginTop: "auto", alignSelf: "flex-start" }}
             disabled={balance < minSpend}
-            title={`Airtime, data, bills and campaign credits from ₦${minSpend.toLocaleString()}`}
             onClick={() => setShowCashout(true)}
           >
-            <i className="bi bi-phone me-1"></i>Other options
+            Buy airtime or data
           </button>
-          <button
-            className="btn btn-outline-danger rounded-pill fw-bold px-4"
-            onClick={() => navigate("/dashboard/transactions")}
+        </div>
+
+        {/* 4. Payout account */}
+        <div className="dh-card">
+          <h3>Payout account</h3>
+          {primaryBank ? (
+            <p className="dh-sm" style={{ margin: "8px 0 0" }}>
+              <b>{primaryBank.bank_name}</b>
+              <br />
+              <span className="dh-mute">
+                {primaryBank.account_name} · ••{String(primaryBank.account_number || "").slice(-4)}
+              </span>
+            </p>
+          ) : (
+            <p className="dh-sm dh-mute" style={{ margin: "8px 0 0" }}>
+              No bank account yet.
+            </p>
+          )}
+          <Link
+            to="/dashboard/settings?tab=payments"
+            className="dh-btn s"
+            style={{ marginTop: "auto", alignSelf: "flex-start" }}
           >
-            <i className="bi bi-list-ul me-1"></i>Transactions
-          </button>
+            Manage bank accounts
+          </Link>
         </div>
       </div>
 
-      {/* Recent Transactions */}
-      <div
-        className="p-4 rounded-4 shadow-sm mb-4"
-        style={{ background: card, border: `1px solid ${border}` }}
-      >
-        <div className="d-flex justify-content-between align-items-center mb-3">
-          <h2 className="h5" style={{ color: text }}>Recent Transactions</h2>
-          <button
-            className="btn btn-sm"
-            style={{ color: primary }}
-            onClick={() => navigate("/dashboard/transactions")}
-          >
-            View All
-          </button>
+      {/* Recent transactions table matching prototype txTable() */}
+      <div className="dh-card flat">
+        <div className="card-head">
+          <h2>Recent transactions</h2>
+          <Link to="/dashboard/transactions" className="dh-btn s">
+            View all
+          </Link>
         </div>
 
         {transactionsLoading ? (
-          <div className="text-center py-3">
-            <div className="spinner-border spinner-border-sm" style={{ color: primary }}>
+          <div className="dh-empty">
+            <div className="spinner-border spinner-border-sm" style={{ color: "var(--act)" }}>
               <span className="visually-hidden">Loading...</span>
             </div>
           </div>
         ) : transactions.length > 0 ? (
-          <div className="table-responsive">
-            <table className="table table-borderless mb-0">
+          <div className="tw">
+            <table className="dh-table">
+              <thead>
+                <tr>
+                  <th>Description</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th className="r">Amount</th>
+                </tr>
+              </thead>
               <tbody>
-                {transactions.map((t) => (
-                  <tr key={t._id}>
-                    <td style={{ border: "none", padding: "0.5rem 0" }}>
-                      <div className="d-flex align-items-center">
-                        <div
-                          className="rounded-circle me-3 d-flex align-items-center justify-content-center"
-                          style={{
-                            width: "40px",
-                            height: "40px",
-                            background: t.type === "Credit" ? "rgba(255, 69, 0, 0.1)" : "rgba(220, 53, 69, 0.1)"
-                          }}
-                        >
-                          <i
-                            className={`bi ${t.type === "Credit" ? "bi-arrow-down" : "bi-arrow-up"}`}
-                            style={{ color: t.type === "Credit" ? primary : "#dc3545" }}
-                          ></i>
-                        </div>
-                        <div className="flex-grow-1">
-                          <div style={{ color: text, fontWeight: "500" }}>
-                            {t.type === "Credit" ? "Task Payment" : "Withdrawal"}
-                          </div>
-                          <small style={{ color: label }}>
-                            {new Date(t.createdAt).toLocaleDateString()}
-                          </small>
-                        </div>
-                        <div
-                          style={{
-                            color: t.type === "Credit" ? primary : "#dc3545",
-                            fontWeight: "bold"
-                          }}
-                        >
-                          {t.type === "Credit" ? "+" : "-"}{t.currency} {t.amount.toLocaleString()}
-                        </div>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                {transactions.map((t) => {
+                  const isCredit = t.type === "Credit";
+                  const [stLabel, stCls] = txStatusBadge(t.status);
+                  const desc =
+                    t.description === "wallet_withdrawal"
+                      ? "Withdrawal to bank"
+                      : (t.description || (isCredit ? "Task payment" : "Withdrawal"))
+                          .replace(/_/g, " ")
+                          .replace(/\b\w/g, (l: string) => l.toUpperCase());
+                  return (
+                    <tr key={t._id}>
+                      <td>
+                        <b>{desc}</b>
+                        {t.reference && (
+                          <div className="dh-sm dh-mute">{t.reference}</div>
+                        )}
+                      </td>
+                      <td className="dh-sm dh-mute">
+                        {new Date(t.createdAt).toLocaleString()}
+                      </td>
+                      <td>
+                        <span className={stCls}>{stLabel}</span>
+                      </td>
+                      <td
+                        className="r"
+                        style={{
+                          fontWeight: 600,
+                          color: isCredit ? "var(--ok)" : "var(--redink)",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {isCredit ? "+" : "−"}₦
+                        {Number(t.amount).toLocaleString("en-NG", {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         ) : (
-          <div className="text-center py-4" style={{ color: label }}>
-            <i className="bi bi-inbox fs-4 mb-2 d-block"></i>
-            No transactions yet
+          <div className="dh-empty">
+            No transactions yet. Complete tasks to start earning.
           </div>
         )}
       </div>
 
-      <WithdrawSheet open={showModal} onClose={() => setShowModal(false)} balance={balance} bankAccounts={bank_accounts} onDone={afterPayout} />
-      <CashoutSheet open={showCashout} onClose={() => setShowCashout(false)} balance={balance} onDone={afterPayout} />
+      <WithdrawSheet
+        open={showModal}
+        onClose={() => setShowModal(false)}
+        balance={balance}
+        bankAccounts={bank_accounts}
+        onDone={afterPayout}
+      />
+      <CashoutSheet
+        open={showCashout}
+        onClose={() => setShowCashout(false)}
+        balance={balance}
+        onDone={afterPayout}
+      />
     </div>
   );
 }

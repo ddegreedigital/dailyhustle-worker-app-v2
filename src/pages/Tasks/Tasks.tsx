@@ -1,8 +1,6 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { Pagination, Badge, Modal, Button } from "react-bootstrap";
+import { Pagination, Modal, Button } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
-import { useAppData } from "../../hooks/AppDataContext";
-import { useTheme } from "../../hooks/useThemeContext";
 import api from "../../services/api";
 import ModalTask from "../../components/Modal/ModalTask";
 import EditProofModal from "../../components/Modal/EditProofModal";
@@ -10,39 +8,31 @@ import AppealButton from "../../components/Appeal/AppealButton";
 import StarRating from "../../components/StarRating";
 import { rateEmployer } from "../../services/services";
 import { toast } from "react-toastify";
-import SearchBox from "../../components/common/SearchBox";
 import { searchList } from "../../utils/search";
 
+function statusBadgeClass(status: string | null) {
+  if (status === "APPROVED") return "bd ok";
+  if (status === "REJECTED") return "bd no";
+  if (status === "PENDING" || status === "RESUBMIT") return "bd wa";
+  return "bd";
+}
+
 export default function Tasks() {
-  const { theme } = useTheme();
-  const { userData, tasks } = useAppData();
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState(
-    () => localStorage.getItem("tasksActiveTab") || "available",
+    () => localStorage.getItem("tasksActiveTab") || "available"
   );
-  const [filteredTasks, setFilteredTasks] = useState([]);
+  const [filteredTasks, setFilteredTasks] = useState<any[]>([]);
+  const [selectedCat, setSelectedCat] = useState("All");
   const [showModal, setShowModal] = useState(false);
-  const [selectedTask, setSelectedTask] = useState(null);
+  const [selectedTask, setSelectedTask] = useState<any>(null);
   const [showEditModal, setShowEditModal] = useState(false);
   const [page, setPage] = useState(1);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
-  const [pendingApplyId, setPendingApplyId] = useState(null);
-  const perPage = 6;
-
-  const isDark = theme === "dark";
-
-  const palette = useMemo(
-    () => ({
-      bg: "var(--dh-bg-gradient)",
-      cardBg: "var(--dh-card-bg)",
-      text: "var(--dh-text)",
-      label: "var(--dh-muted)",
-      red: "var(--dh-primary)",
-    }),
-    [isDark],
-  );
+  const [pendingApplyId, setPendingApplyId] = useState<string | null>(null);
+  const perPage = 9;
 
   useEffect(() => {
     const fetchTasks = async () => {
@@ -50,7 +40,6 @@ export default function Tasks() {
       try {
         const res = await api.get(`/tasks/users?type=${activeTab}`);
         setFilteredTasks(res.data?.data?.data || []);
-        console.log(res.data?.data?.data);
       } catch (error) {
         console.error("Failed to fetch tasks", error);
         setFilteredTasks([]);
@@ -60,220 +49,330 @@ export default function Tasks() {
     };
     fetchTasks();
     setPage(1);
+    setSelectedCat("All");
   }, [activeTab]);
 
-  const matched = useMemo(() => searchList(filteredTasks, query), [filteredTasks, query]);
+  const categories = useMemo(() => {
+    const set = new Set<string>();
+    filteredTasks.forEach((t) => {
+      const task = activeTab === "available" ? t : t.task || t;
+      if (task?.category) set.add(String(task.category));
+    });
+    return ["All", ...Array.from(set)];
+  }, [filteredTasks, activeTab]);
+
+  const matched = useMemo(() => {
+    const bySearch = searchList(filteredTasks, query);
+    if (selectedCat === "All") return bySearch;
+    return bySearch.filter((t: any) => {
+      const task = activeTab === "available" ? t : t.task || t;
+      return String(task?.category || "") === selectedCat;
+    });
+  }, [filteredTasks, query, selectedCat, activeTab]);
+
   const totalPages = Math.ceil(matched.length / perPage);
   const visible = useMemo(() => {
     return matched.slice((page - 1) * perPage, page * perPage);
   }, [matched, page, perPage]);
 
+  const isAvailable = activeTab === "available";
+
   return (
-    <div
-      className="container-fluid py-4 px-3 min-vh-100"
-      style={{ background: palette.bg, color: palette.text }}
-    >
-      <h1 className="h2 text-center fw-bold mb-4" style={{ color: palette.red }}>
-        Tasks
-      </h1>
+    <div>
+      {/* Exact prototype .ph header with search input inside */}
+      <div className="ph">
+        <div>
+          <h1>Tasks</h1>
+          <p>
+            Pick a task, follow the steps, upload your proof and get paid when it
+            is approved.
+          </p>
+        </div>
+        <input
+          type="search"
+          className="dh-inp"
+          style={{ maxWidth: 280 }}
+          placeholder="Search tasks"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setPage(1);
+          }}
+          aria-label="Search tasks"
+        />
+      </div>
+
       {/* Tabs */}
-      <div className="d-flex justify-content-center flex-wrap gap-2 mb-4" style={{ flexDirection: "row" }}>
-        {["available", "ongoing", "completed"].map((tab) => (
+      <div className="dh-tabs" role="tablist" aria-label="Task status">
+        {[
+          ["available", "Available tasks"],
+          ["ongoing", "Ongoing tasks"],
+          ["completed", "Completed tasks"],
+        ].map(([tab, label]) => (
           <button
             key={tab}
+            type="button"
+            aria-pressed={activeTab === tab}
             onClick={() => {
               setActiveTab(tab);
               localStorage.setItem("tasksActiveTab", tab);
             }}
-            className={`btn rounded-pill ${activeTab === tab ? "text-white" : ""
-              }`}
-            style={{
-              backgroundColor: activeTab === tab ? palette.red : "transparent",
-              color: activeTab === tab ? "#fff" : palette.label,
-              border: `1px solid ${palette.red}`,
-              transition: "all 0.3s ease",
-            }}
           >
-            {tab === "available"
-              ? "Available Tasks"
-              : tab === "ongoing"
-                ? "Ongoing Tasks"
-                : "Completed Tasks"}
+            {label}
           </button>
         ))}
       </div>
-      <div className="d-flex justify-content-center">
-        <SearchBox value={query} onChange={(v) => { setQuery(v); setPage(1); }} placeholder="Search tasks" count={matched.length} total={filteredTasks.length} />
-      </div>
-      {/* Task List */}
+
+      {/* Category filter pills */}
+      {categories.length > 1 && (
+        <div className="pills" style={{ marginBottom: 14 }}>
+          {categories.map((c) => (
+            <button
+              key={c}
+              type="button"
+              aria-pressed={selectedCat === c}
+              onClick={() => {
+                setSelectedCat(c);
+                setPage(1);
+              }}
+            >
+              {c.toLowerCase().includes("special") ? "Special tasks" : c}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Content */}
       {loading ? (
-        <div className="text-center py-5">
-          <div
-            className="spinner-border"
-            style={{ color: palette.red }}
-            role="status"
-          >
+        <div className="dh-card dh-empty">
+          <div className="spinner-border" style={{ color: "var(--act)" }} role="status">
             <span className="visually-hidden">Loading...</span>
           </div>
         </div>
-      ) : visible.length > 0 ? (
-        visible.map((t, index) => {
-          const task = activeTab === "available" ? t : t.task || t;
-          const userStatus =
-            activeTab === "ongoing" || activeTab === "completed"
-              ? String(t.approval_status || "").toUpperCase()
-              : null;
-          if (!task) return null;
-
-          return (
-            <div key={index} className="card">
-              <div className="d-flex justify-content-between align-items-start align-items-md-center flex-wrap gap-3">
-                <div className="flex-grow-1" style={{ minWidth: "250px" }}>
-                  <h2 className="h6 fw-bold mb-1">{task.title}</h2>
-                  <p
-                    className="small text-uppercase mb-1"
-                    style={{ color: palette.label }}
-                  >
-                    {task.category}
-                  </p>
-                  {/* <p className="small mb-2">{task.description}</p> */}
-                  <div className="d-flex flex-wrap align-items-center gap-3 small">
-                    <div>
-                      <div className="mb-1">
-                        {/* What one worker earns, not the campaign's whole budget. */}
-                        <b>You earn:</b> ₦
-                        {(task.reward?.amount_per_worker ?? 0).toLocaleString()}
-                      </div>
-                      {task.review_type && (
-                        <div>
-                          <b>Review:</b> {task.review_type}
-                        </div>
-                      )}
-                    </div>
-                    <div style={{ minWidth: "150px" }}>
-                      <div className="d-flex justify-content-between small mb-1">
-                        <span>Slots</span>
-                        <span>
-                          {task.slots?.used ?? 0}/{task.slots?.max ?? 0}
-                        </span>
-                      </div>
-                      <div className="progress" style={{ height: "6px" }}>
-                        <div
-                          className="progress-bar"
-                          style={{
-                            width: `${((task.slots?.used ?? 0) / (task.slots?.max || 1)) * 100}%`,
-                            backgroundColor: palette.red,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                {userStatus && (
-                  <div className="text-center mt-2">
-                    <span
-                      className={`badge fs-6 ${userStatus === "PENDING"
-                        ? "badge-warning"
-                        : userStatus === "REJECTED"
-                          ? "badge-danger"
-                          : userStatus === "APPROVED"
-                            ? "badge-success"
-                            : userStatus === "RESUBMIT"
-                              ? "badge-warning"
-                              : ""
-                        }`}
-                      style={{
-                        background:
-                          userStatus === "RESUBMIT" ? "#ff6b35" : undefined,
-                        padding: "0.5rem 1rem",
-                      }}
-                    >
-                      {userStatus}
-                    </span>
-                    {/* Once a submission is settled, say what it was worth. */}
-                    {(userStatus === "APPROVED" ||
-                      userStatus === "REJECTED") && (
-                      <div className="small mt-2" style={{ minWidth: "130px" }}>
-                        {userStatus === "APPROVED" ? (
-                          <span style={{ color: "#146c43", fontWeight: 600 }}>
-                            +{task.reward?.currency || "₦"}
-                            {(
-                              task.reward?.amount_per_worker ??
-                              task.reward?.amount ??
-                              0
-                            ).toLocaleString()}{" "}
-                            earned
-                          </span>
-                        ) : (
-                          <span
-                            style={{ color: palette.label }}
-                            title="Not paid — this submission was rejected"
-                          >
-                            <s>
-                              {task.reward?.currency || "₦"}
-                              {(
-                                task.reward?.amount_per_worker ??
-                                task.reward?.amount ??
-                                0
-                              ).toLocaleString()}
-                            </s>{" "}
-                            not paid
-                          </span>
-                        )}
-                        {userStatus === "APPROVED" && t.bonus_total > 0 && (
-                          <div className="text-success small">+₦{Number(t.bonus_total).toLocaleString()} bonus</div>
-                        )}
-                        {userStatus === "APPROVED" && t.auto_approved_overdue && (
-                          <div className="text-muted small">Paid automatically (employer didn't review in time)</div>
-                        )}
-                        {userStatus === "REJECTED" && (
-                          <AppealButton proofId={t.proof_id} reason={t.advertiser_rejection_reason} status={t.appeal_status} />
-                        )}
-                        {(userStatus === "APPROVED" || userStatus === "REJECTED") && t.proof_id && (
-                          <div className="mt-2 text-start"><div className="small text-muted">Rate this employer</div>
-                            <StarRating label="Rate this employer" tags={["Clear instructions", "Fair review", "Fast review", "Unclear instructions", "Unfair rejection", "Slow review"]} onRate={async (st, tg) => { try { await rateEmployer(t.proof_id, st, tg); toast.success("Thanks for rating."); } catch (e) { toast.error(e?.response?.data?.message || "Couldn't save the rating."); throw e; } }} />
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                )}
-                <div className="d-flex gap-2 flex-wrap mt-2"></div>
-                <div className="d-flex gap-2 flex-wrap">
-                  {activeTab !== "completed" && (
-                    <button
-                      className="btn btn-primary rounded-pill"
-                      style={{ minWidth: "100px", flex: "1" }}
-                      onClick={() => {
-                        const isSpecial = String(task.category || "")
-                          .toLowerCase()
-                          .includes("special");
-                        if (activeTab === "available" && isSpecial) {
-                          setPendingApplyId(task._id);
-                        } else {
-                          navigate(`/dashboard/tasks/${task._id}`);
-                        }
-                      }}
-                    >
-                      {activeTab === "available" ? "Apply" : "View Proof"}
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-          );
-        })
-      ) : (
-        <div className="text-center py-5" style={{ color: palette.label }}>
+      ) : visible.length === 0 ? (
+        <div className="dh-card dh-empty">
           {query && filteredTasks.length
             ? `No tasks match “${query}”.`
             : activeTab === "available"
-            ? "No available tasks right now. Check back soon!"
-            : activeTab === "ongoing"
-              ? "You have no ongoing tasks."
-              : "You have no completed tasks yet."}
+              ? "No tasks match. Try another category."
+              : activeTab === "ongoing"
+                ? "You have no ongoing tasks."
+                : "You have no completed tasks yet."}
+        </div>
+      ) : isAvailable ? (
+        /* 3-column task card grid matching prototype taskCard() */
+        <div className="dh-grid tasks-grid">
+          {visible.map((task, index) => {
+            if (!task) return null;
+            const rewardAmt =
+              task.reward?.amount_per_worker ?? task.reward?.amount ?? 0;
+            const rawCur = task.reward?.currency;
+            const currency = !rawCur || rawCur === "NGN" ? "₦" : rawCur;
+            const used = task.slots?.used ?? 0;
+            const max = task.slots?.max ?? 0;
+            const left = Math.max(0, max - used);
+            const slotPct = Math.min(100, Math.round((used / (max || 1)) * 100));
+            const isSpecial = String(task.category || "")
+              .toLowerCase()
+              .includes("special");
+            const reviewLabel =
+              String(task.review_type || "").toLowerCase().includes("self") ||
+              String(task.review_type || "").toLowerCase().includes("employer")
+                ? "Reviewed by employer"
+                : task.review_type
+                  ? `Reviewed: ${task.review_type}`
+                  : "Reviewed by DailyHustle";
+            const subLine = [
+              task.subcategory && task.subcategory !== task.category
+                ? task.subcategory
+                : null,
+              task.review_type || null,
+            ]
+              .filter(Boolean)
+              .join(" · ");
+
+            return (
+              <div key={task._id || index} className="dh-card tcard">
+                <div className="top">
+                  <div>
+                    <span className={isSpecial ? "bd no" : "bd"}>
+                      {isSpecial ? "Special task" : task.category || "Task"}
+                    </span>
+                  </div>
+                  <span className="price">
+                    {currency}
+                    {Number(rewardAmt).toLocaleString()}
+                  </span>
+                </div>
+
+                <h3>{task.title}</h3>
+                {subLine && <div className="dh-sm dh-mute">{subLine}</div>}
+
+                <div className="dh-bar" title={`${used} of ${max} slots taken`}>
+                  <i style={{ width: `${slotPct}%` }} />
+                </div>
+
+                <div
+                  className="dh-row dh-sm dh-mute"
+                  style={{ justifyContent: "space-between" }}
+                >
+                  <span>
+                    {left} of {max} slots left
+                  </span>
+                  <span>{reviewLabel}</span>
+                </div>
+
+                <div className="dh-row" style={{ gap: 6 }}>
+                  {isSpecial && <span className="bd ok">Repeatable</span>}
+                  <button
+                    type="button"
+                    className="dh-btn p s"
+                    style={{ marginInlineStart: "auto" }}
+                    onClick={() => {
+                      if (isSpecial) {
+                        setPendingApplyId(task._id);
+                      } else {
+                        navigate(`/dashboard/tasks/${task._id}`);
+                      }
+                    }}
+                  >
+                    View task
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        /* Table layout for Ongoing / Completed ("My submissions") matching prototype */
+        <div className="dh-card flat">
+          <div className="tw">
+            <table className="dh-table">
+              <thead>
+                <tr>
+                  <th>Task</th>
+                  <th>Reward</th>
+                  <th>Status</th>
+                  <th>When</th>
+                  <th className="r" />
+                </tr>
+              </thead>
+              <tbody>
+                {visible.map((t, index) => {
+                  const task = t.task || t;
+                  if (!task) return null;
+                  const userStatus = String(t.approval_status || "PENDING").toUpperCase();
+                  const rewardAmt =
+                    task.reward?.amount_per_worker ?? task.reward?.amount ?? 0;
+                  const rawCur = task.reward?.currency;
+                  const currency = !rawCur || rawCur === "NGN" ? "₦" : rawCur;
+                  const when = t.updatedAt || t.createdAt || task.createdAt;
+
+                  return (
+                    <tr key={t.proof_id || task._id || index}>
+                      <td>
+                        <b>{task.title}</b>
+                        <div className="dh-sm dh-mute">{task.category}</div>
+                        {(userStatus === "APPROVED" || userStatus === "REJECTED") &&
+                          t.proof_id && (
+                            <div style={{ marginTop: 6 }}>
+                              <div className="dh-sm dh-mute" style={{ marginBottom: 2 }}>
+                                Rate this employer
+                              </div>
+                              <StarRating
+                                label="Rate this employer"
+                                tags={[
+                                  "Clear instructions",
+                                  "Fair review",
+                                  "Fast review",
+                                  "Unclear instructions",
+                                  "Unfair rejection",
+                                  "Slow review",
+                                ]}
+                                onRate={async (st: number, tg: string[]) => {
+                                  try {
+                                    await rateEmployer(t.proof_id, st, tg);
+                                    toast.success("Thanks for rating.");
+                                  } catch (e: any) {
+                                    toast.error(
+                                      e?.response?.data?.message ||
+                                        "Couldn't save the rating."
+                                    );
+                                    throw e;
+                                  }
+                                }}
+                              />
+                            </div>
+                          )}
+                      </td>
+                      <td style={{ whiteSpace: "nowrap", fontWeight: 600 }}>
+                        {userStatus === "REJECTED" ? (
+                          <span className="dh-mute">
+                            <s>
+                              {currency}
+                              {Number(rewardAmt).toLocaleString()}
+                            </s>
+                          </span>
+                        ) : (
+                          <>
+                            {currency}
+                            {Number(rewardAmt).toLocaleString()}
+                          </>
+                        )}
+                        {userStatus === "APPROVED" && t.bonus_total > 0 && (
+                          <div className="dh-sm" style={{ color: "var(--ok)" }}>
+                            +₦{Number(t.bonus_total).toLocaleString()} bonus
+                          </div>
+                        )}
+                      </td>
+                      <td>
+                        <span className={statusBadgeClass(userStatus)}>
+                          {userStatus}
+                        </span>
+                        {userStatus === "REJECTED" && (
+                          <div className="dh-sm dh-mute" style={{ marginTop: 4 }}>
+                            Not paid.
+                            {t.appeal_status ? ` Appeal ${t.appeal_status}.` : ""}
+                          </div>
+                        )}
+                        {userStatus === "APPROVED" && t.auto_approved_overdue && (
+                          <div className="dh-sm dh-mute" style={{ marginTop: 4 }}>
+                            Paid automatically
+                          </div>
+                        )}
+                      </td>
+                      <td className="dh-sm dh-mute" style={{ whiteSpace: "nowrap" }}>
+                        {when ? new Date(when).toLocaleDateString() : "—"}
+                      </td>
+                      <td className="r">
+                        <div className="dh-row" style={{ justifyContent: "flex-end" }}>
+                          {userStatus === "REJECTED" && (
+                            <AppealButton
+                              proofId={t.proof_id}
+                              reason={t.advertiser_rejection_reason}
+                              status={t.appeal_status}
+                            />
+                          )}
+                          {activeTab !== "completed" && (
+                            <button
+                              type="button"
+                              className={`dh-btn s ${userStatus === "RESUBMIT" ? "p" : ""}`}
+                              onClick={() => navigate(`/dashboard/tasks/${task._id}`)}
+                            >
+                              {userStatus === "RESUBMIT" ? "Resubmit" : "Open"}
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
+
       {/* Pagination */}
       {totalPages > 1 && (
         <div className="d-flex justify-content-center mt-4">
@@ -298,7 +397,8 @@ export default function Tasks() {
           </Pagination>
         </div>
       )}
-      {/* Modal */}
+
+      {/* Modals */}
       {selectedTask && (
         <ModalTask
           task={selectedTask}
@@ -307,7 +407,7 @@ export default function Tasks() {
           isAvailableTask={activeTab === "available"}
         />
       )}
-      {/* Edit Proof Modal */}
+
       {selectedTask && (
         <EditProofModal
           taskProof={selectedTask}
@@ -315,37 +415,25 @@ export default function Tasks() {
           onClose={() => setShowEditModal(false)}
         />
       )}
-      {/* Multiple-submissions notice for special tasks */}
+
       <Modal
         show={!!pendingApplyId}
         onHide={() => setPendingApplyId(null)}
         centered
       >
-        <Modal.Header
-          closeButton
-          style={{
-            background: palette.cardBg,
-            color: palette.text,
-            borderColor: "var(--dh-border)",
-          }}
-        >
+        <Modal.Header closeButton>
           <Modal.Title>Special Task</Modal.Title>
         </Modal.Header>
-        <Modal.Body style={{ background: palette.cardBg, color: palette.text }}>
+        <Modal.Body>
           You can submit this job multiple times to earn more — each valid
           submission is rewarded separately.
         </Modal.Body>
-        <Modal.Footer
-          style={{ background: palette.cardBg, borderColor: "var(--dh-border)" }}
-        >
-          <Button
-            variant="secondary"
-            onClick={() => setPendingApplyId(null)}
-          >
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setPendingApplyId(null)}>
             Cancel
           </Button>
           <Button
-            style={{ background: palette.red, border: "none" }}
+            style={{ background: "var(--act)", border: "none" }}
             onClick={() => {
               const id = pendingApplyId;
               setPendingApplyId(null);
