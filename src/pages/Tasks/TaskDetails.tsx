@@ -9,6 +9,7 @@ import WorkPlayer from "./WorkPlayer";
 import BriefPage from "./BriefPage";
 import UgcJob from "./UgcJob";
 import api from "../../services/api";
+import { reviewLabel } from "../../utils/reviewLabel";
 
 export default function TaskDetails() {
   const { theme } = useTheme();
@@ -482,9 +483,9 @@ export default function TaskDetails() {
               <div className="col-md-6 mb-3">
                 <strong>Category:</strong> {task.category}
               </div>
-              {task.review_type && (
+              {reviewLabel(task) && (
                 <div className="col-md-6 mb-3">
-                  <strong>Review Type:</strong> {task.review_type}
+                  <strong>Review Type:</strong> {reviewLabel(task)}
                 </div>
               )}
               <div className="col-md-6 mb-3">

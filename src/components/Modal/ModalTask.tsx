@@ -5,6 +5,7 @@ import { useAppData } from "../../hooks/AppDataContext";
 import { uploadFile } from "../../services/services";
 import logo from "../../../public/assets/logo.png";
 import safeHtml from "../../utils/safeHtml";
+import { reviewLabel } from "../../utils/reviewLabel";
 
 export default function ModalTask({ task, show, onClose, isAvailableTask = false }) {
   const { theme } = useTheme();
@@ -305,7 +306,7 @@ export default function ModalTask({ task, show, onClose, isAvailableTask = false
         </div>
         <div className="mb-2">
           <span>
-            <b>Review Type:</b> {task.review_type || 'N/A'}
+            <b>Review Type:</b> {reviewLabel(task) || 'N/A'}
           </span>
           <span className="ms-3">
             <b>Approval:</b> {task.approval?.mode || 'Self'}

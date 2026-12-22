@@ -9,6 +9,7 @@ import StarRating from "../../components/StarRating";
 import { rateEmployer } from "../../services/services";
 import { toast } from "react-toastify";
 import { searchList } from "../../utils/search";
+import { reviewLabel as getReviewLabel } from "../../utils/reviewLabel";
 
 function statusBadgeClass(status: string | null) {
   if (status === "APPROVED") return "bd ok";
@@ -175,18 +176,20 @@ export default function Tasks() {
             const isSpecial = String(task.category || "")
               .toLowerCase()
               .includes("special");
+            const reviewBadge = getReviewLabel(task);
             const reviewLabel =
-              String(task.review_type || "").toLowerCase().includes("self") ||
+              reviewBadge ||
+              (String(task.review_type || "").toLowerCase().includes("self") ||
               String(task.review_type || "").toLowerCase().includes("employer")
                 ? "Reviewed by employer"
                 : task.review_type
                   ? `Reviewed: ${task.review_type}`
-                  : "Reviewed by DailyHustle";
+                  : "Reviewed by DailyHustle");
             const subLine = [
               task.subcategory && task.subcategory !== task.category
                 ? task.subcategory
                 : null,
-              task.review_type || null,
+              reviewBadge ? null : task.review_type || null,
             ]
               .filter(Boolean)
               .join(" · ");
