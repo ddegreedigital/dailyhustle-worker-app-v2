@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../../services/api";
-import SearchBox from "../../components/common/SearchBox";
-import { searchList } from "../../utils/search";
+import { ListTools } from "../../components/common/ListTools";
+import { useList } from "../../utils/listView";
 
 const BADGE: Record<string, string> = {
   "Top creative": "5 or more entries chosen",
@@ -39,7 +39,6 @@ interface PortfolioData {
 export default function Portfolio() {
   const [data, setData] = useState<PortfolioData | null>(null);
   const [error, setError] = useState("");
-  const [query, setQuery] = useState("");
 
   useEffect(() => {
     api
@@ -51,7 +50,13 @@ export default function Portfolio() {
   }, []);
 
   const s = data?.stats;
-  const filtered = data ? searchList(data.items, query) : [];
+  const list = useList("worker.portfolio", data?.items || [], {
+    filters: [
+      { key: "type", label: "Type", get: (it) => it.type || "" },
+      { key: "keep", label: "Visibility", options: [["public", "Public"], ["private", "Private"]], get: (it) => it.keep || "private" },
+    ],
+  });
+  const filtered = list.shown;
 
   return (
     <div>
@@ -111,19 +116,11 @@ export default function Portfolio() {
       )}
 
       {data && data.items.length > 0 && (
-        <div style={{ marginBottom: 14 }}>
-          <SearchBox
-            value={query}
-            onChange={setQuery}
-            placeholder="Search your work"
-            count={filtered.length}
-            total={data.items.length}
-          />
-        </div>
+        <ListTools list={list} placeholder="Search your work" />
       )}
 
-      {data && data.items.length > 0 && query && !filtered.length && (
-        <div className="dh-card dh-empty">Nothing matches “{query}”.</div>
+      {data && data.items.length > 0 && list.active && !filtered.length && (
+        <div className="dh-card dh-empty">Nothing matches your search or filter.</div>
       )}
 
       {data && filtered.length > 0 && (

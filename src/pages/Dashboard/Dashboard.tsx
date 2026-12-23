@@ -14,6 +14,7 @@ import {
 import BalloonGame from "../../components/BalloonGame/BalloonGame";
 import TaskCategoriesRewards from "../../components/TaskCategoriesRewards/TaskCategoriesRewards";
 import AlertsCard from "../../components/AlertsCard";
+import StartedTasks from "../../components/StartedTasks";
 
 const money = (n: number | string | null | undefined, dec = 0) =>
   `₦${Number(n || 0).toLocaleString("en-NG", {
@@ -210,6 +211,7 @@ export default function Dashboard() {
     <div className="dash">
       {/* Alerts prompt (matches prototype WV.dash order) */}
       <AlertsCard text="Get an alert when new tasks go live and when your work is approved or paid." />
+      <StartedTasks />
 
       {/* 1. Prototype Page Header */}
       <div className="ph">

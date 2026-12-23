@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { getNotifications } from "../../services/services";
-import { searchList } from "../../utils/search";
+import { ListTools } from "../../components/common/ListTools";
+import { useList } from "../../utils/listView";
 
 const relTime = (d?: string) => {
   if (!d) return "";
@@ -17,7 +18,6 @@ const relTime = (d?: string) => {
 export default function Notifications() {
   const [notifications, setNotifications] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [query, setQuery] = useState("");
 
   useEffect(() => {
     const fetchNotifications = async () => {
@@ -44,7 +44,17 @@ export default function Notifications() {
   }, []);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
-  const filtered = searchList(notifications, query);
+  const list = useList("worker.notifications", notifications, {
+    filters: [
+      { key: "read", label: "Status", options: [["false", "Unread"], ["true", "Read"]], get: (n) => String(Boolean(n.read)) },
+      { key: "when", label: "Date", kind: "date", get: (n) => n.date },
+    ],
+    sorts: [
+      { key: "new", label: "Newest first", cmp: (a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime() },
+      { key: "old", label: "Oldest first", cmp: (a, b) => new Date(a.date || 0).getTime() - new Date(b.date || 0).getTime() },
+    ],
+  });
+  const filtered = list.shown;
 
   return (
     <div>
@@ -54,18 +64,9 @@ export default function Notifications() {
           <h1>Notifications</h1>
           <p>{unreadCount} unread</p>
         </div>
-        {notifications.length > 0 && (
-          <input
-            type="search"
-            className="dh-inp"
-            style={{ maxWidth: 260 }}
-            placeholder="Search notifications"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            aria-label="Search notifications"
-          />
-        )}
       </div>
+
+      {notifications.length > 0 && <ListTools list={list} placeholder="Search notifications" />}
 
       <div className="dh-card">
         {loading ? (
@@ -79,7 +80,7 @@ export default function Notifications() {
             No notifications yet. You will see activity here.
           </div>
         ) : filtered.length === 0 ? (
-          <div className="dh-empty">No notifications match “{query}”.</div>
+          <div className="dh-empty">No notifications match your search or filter.</div>
         ) : (
           <div className="dh-list">
             {filtered.map((n) => (

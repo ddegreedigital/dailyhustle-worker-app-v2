@@ -9,6 +9,7 @@ import {
   getReferralCode,
   getAvailableTasks,
 } from "../../services/services";
+import { DATE_PRESETS, inDateRange } from "../../utils/listView";
 
 interface ReferralItem {
   _id?: string;
@@ -48,6 +49,8 @@ export default function Referrals() {
   }>({ data: [], metadata: {} });
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [refDate, setRefDate] = useState("");
+  const [refEarned, setRefEarned] = useState("");
   const [stats, setStats] = useState({
     total_referrals: 0,
     total_referral_earnings: 0,
@@ -389,19 +392,45 @@ export default function Referrals() {
 
       {/* Exact prototype flat Referral history table */}
       <div className="dh-card flat">
-        <div className="card-head">
+        <div className="card-head" style={{ flexWrap: "wrap", gap: 8 }}>
           <h2>Referral history</h2>
-          <input
-            type="search"
-            className="dh-inp"
-            placeholder="Search by name or email"
-            value={searchTerm}
-            onChange={(e) => {
-              setSearchTerm(e.target.value);
-              setCurrentPage(1);
-            }}
-            style={{ maxWidth: 240, minHeight: 36, fontSize: 14 }}
-          />
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+            <input
+              type="search"
+              className="dh-inp"
+              placeholder="Search by name or email"
+              value={searchTerm}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setCurrentPage(1);
+              }}
+              style={{ maxWidth: 220, minHeight: 36, fontSize: 14 }}
+            />
+            <select
+              className="form-select form-select-sm"
+              style={{ width: "auto", minHeight: 36 }}
+              aria-label="Filter referrals by join date"
+              value={refDate}
+              onChange={(e) => setRefDate(e.target.value)}
+            >
+              {DATE_PRESETS.map(([v, l]) => (
+                <option key={v} value={v}>
+                  {v ? `Joined: ${l}` : "Joined: any time"}
+                </option>
+              ))}
+            </select>
+            <select
+              className="form-select form-select-sm"
+              style={{ width: "auto", minHeight: 36 }}
+              aria-label="Filter referrals by earnings"
+              value={refEarned}
+              onChange={(e) => setRefEarned(e.target.value)}
+            >
+              <option value="">All earnings</option>
+              <option value="yes">Earned</option>
+              <option value="no">Not earned yet</option>
+            </select>
+          </div>
         </div>
 
         {loading ? (
@@ -421,7 +450,13 @@ export default function Referrals() {
               </thead>
               <tbody>
                 {referralHistory.length > 0 ? (
-                  referralHistory.map((referral) => (
+                  referralHistory
+                    .filter(
+                      (r) =>
+                        inDateRange(r.date || r.createdAt, refDate) &&
+                        (!refEarned || (refEarned === "yes" ? Number(r.earnings?.amount || 0) > 0 : !Number(r.earnings?.amount || 0)))
+                    )
+                    .map((referral) => (
                     <tr key={referral._id}>
                       <td>
                         {referral.first_name} {referral.last_name}

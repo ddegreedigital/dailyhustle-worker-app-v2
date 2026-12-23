@@ -2,12 +2,14 @@ import React, { useState } from "react";
 import { useAppData } from "../../hooks/AppDataContext";
 import { toast } from "react-toastify";
 
+const WHATSAPP_NUMBER = "2347035802057";
+const SUPPORT_EMAIL = "support@dailyhustle.com";
+
 export default function Support() {
-  const { userData, addNotification, recordTaskHistory } = useAppData();
+  const { userData, recordTaskHistory } = useAppData();
 
   const [ticketSubject, setTicketSubject] = useState("");
   const [ticketMessage, setTicketMessage] = useState("");
-  const [loading, setLoading] = useState(false);
 
   const { username = "User" } = (userData || {}) as Record<string, any>;
 
@@ -30,28 +32,25 @@ export default function Support() {
     },
   ];
 
-  const submitTicket = async (e: React.FormEvent) => {
+  const openEmailSupport = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!ticketSubject || !ticketMessage) {
+    if (!ticketSubject.trim() || !ticketMessage.trim()) {
       toast.error("Please fill subject & message.");
       return;
     }
-    setLoading(true);
-    setTimeout(() => {
-      const ticketId = Date.now().toString().slice(-6);
-      addNotification({
-        title: "Ticket Submitted!",
-        message: `Ticket #${ticketId} created successfully.`,
-        type: "success",
-        category: "support",
-      });
-      recordTaskHistory("support", "ticket_created", `Support ticket #${ticketId}`);
+    const body = `${ticketMessage.trim()}\n\n— Worker: ${username}`;
+    recordTaskHistory("support", "contact_email", "Opened support email with draft");
+    window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(ticketSubject.trim())}&body=${encodeURIComponent(body)}`;
+  };
 
-      toast.success("Ticket submitted! Expect a reply within 2hrs.");
-      setTicketSubject("");
-      setTicketMessage("");
-      setLoading(false);
-    }, 1500);
+  const openWhatsAppSupport = () => {
+    if (!ticketSubject.trim() || !ticketMessage.trim()) {
+      toast.error("Please fill subject & message.");
+      return;
+    }
+    const text = `Support (${username})\nSubject: ${ticketSubject.trim()}\n\n${ticketMessage.trim()}`;
+    recordTaskHistory("support", "contact_whatsapp", "Opened WhatsApp chat with draft");
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -125,10 +124,13 @@ export default function Support() {
         ))}
       </div>
 
-      {/* Support tickets card (matches prototype ticketsCard() below FAQ) */}
+      {/* Direct message draft handoff (opens email or WhatsApp; no local-only fake ticket queue) */}
       <div className="dh-card">
-        <h2>Submit a support ticket</h2>
-        <form onSubmit={submitTicket} style={{ maxWidth: 640 }}>
+        <h2>Send a support message</h2>
+        <p className="dh-sm dh-mute" style={{ margin: "0 0 12px" }}>
+          In-app support tickets are not used yet — your message opens in your email app or WhatsApp so our team receives it directly.
+        </p>
+        <form onSubmit={openEmailSupport} style={{ maxWidth: 640 }}>
           <div className="dh-field">
             <label htmlFor="support-subject">Subject</label>
             <input
@@ -153,9 +155,14 @@ export default function Support() {
               required
             />
           </div>
-          <button type="submit" disabled={loading} className="dh-btn p">
-            {loading ? "Submitting..." : "Submit ticket"}
-          </button>
+          <div className="dh-row">
+            <button type="submit" className="dh-btn p">
+              Send via Email
+            </button>
+            <button type="button" className="dh-btn ok" onClick={openWhatsAppSupport}>
+              Send via WhatsApp
+            </button>
+          </div>
         </form>
       </div>
     </div>

@@ -3,6 +3,7 @@ import React, { useState, useRef, useEffect, useMemo } from "react";
 import { useTheme } from "../../hooks/useThemeContext";
 import { useAppData } from "../../hooks/AppDataContext";
 import { toast } from "react-toastify";
+import { ask } from "../../utils/dialog";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   uploadImage,
@@ -188,7 +189,7 @@ export default function Settings() {
   };
 
   const logout = async () => {
-    if (window.confirm("Logout from Daily Hustle?")) {
+    if (await ask("Logout from Daily Hustle?")) {
       if (typeof recordTaskHistory === "function") {
         recordTaskHistory("session", "logout", "User logged out");
       }

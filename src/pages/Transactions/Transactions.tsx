@@ -3,6 +3,7 @@ import { useAppData } from "../../hooks/AppDataContext";
 import { toast } from "react-toastify";
 import { Link } from "react-router-dom";
 import { getTransactions } from "../../services/services";
+import { DATE_PRESETS, inDateRange } from "../../utils/listView";
 
 function txStatusBadge(status?: string) {
   const s = String(status || "success").toLowerCase();
@@ -23,6 +24,7 @@ export default function Transactions() {
     [key: string]: unknown;
   }>({});
   const [filter, setFilter] = useState("all");
+  const [dateFilter, setDateFilter] = useState("");
   const [selectedTransaction, setSelectedTransaction] = useState<any>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [search, setSearch] = useState("");
@@ -46,7 +48,9 @@ export default function Transactions() {
   };
 
   const filteredTransactions = transactions.filter(
-    (t) => filter === "all" || t.type.toLowerCase() === filter.toLowerCase()
+    (t) =>
+      (filter === "all" || t.type.toLowerCase() === filter.toLowerCase()) &&
+      inDateRange(t.date || t.createdAt, dateFilter)
   );
 
   const openModal = (tx: any) => {
@@ -101,6 +105,19 @@ export default function Transactions() {
               </button>
             ))}
           </div>
+          <select
+            className="form-select form-select-sm"
+            style={{ width: "auto", minHeight: 36 }}
+            aria-label="Filter transactions by date"
+            value={dateFilter}
+            onChange={(e) => setDateFilter(e.target.value)}
+          >
+            {DATE_PRESETS.map(([v, l]) => (
+              <option key={v} value={v}>
+                {l}
+              </option>
+            ))}
+          </select>
           <span className="dh-sm dh-mute">
             Page {metadata.page || 1} of {metadata.pages || 1} · {metadata.total || 0} total
           </span>

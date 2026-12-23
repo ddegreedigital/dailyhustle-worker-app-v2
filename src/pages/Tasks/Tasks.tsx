@@ -10,6 +10,7 @@ import { rateEmployer } from "../../services/services";
 import { toast } from "react-toastify";
 import { searchList } from "../../utils/search";
 import { reviewLabel as getReviewLabel } from "../../utils/reviewLabel";
+import StartedTasks from "../../components/StartedTasks";
 
 function statusBadgeClass(status: string | null) {
   if (status === "APPROVED") return "bd ok";
@@ -104,6 +105,7 @@ export default function Tasks() {
       </div>
 
       {/* Tabs */}
+      <StartedTasks />
       <div className="dh-tabs" role="tablist" aria-label="Task status">
         {[
           ["available", "Available tasks"],

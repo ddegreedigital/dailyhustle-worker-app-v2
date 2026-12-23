@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../../services/api";
+import { ask } from "../../utils/dialog";
 
 /**
  * A creative brief, for workers: read it, make your entry (record or upload
@@ -81,7 +82,7 @@ export default function BriefPage({ task, notify }) {
     } catch (e) { notify?.(errText(e, "Couldn't send it. Check your connection and try again."), "error"); } finally { setBusy(false); }
   };
   const withdraw = async () => {
-    if (!window.confirm("Withdraw your entry? You can send a new one while entries are open.")) return;
+    if (!(await ask("Withdraw your entry? You can send a new one while entries are open."))) return;
     setBusy(true);
     try { await api.post(`/tasks/${task._id}/creative/withdraw`); notify?.("Entry withdrawn.", "success"); await load(); } catch (e) { notify?.(errText(e, "Couldn't withdraw it."), "error"); } finally { setBusy(false); }
   };
@@ -90,7 +91,7 @@ export default function BriefPage({ task, notify }) {
   const e = mine?.entry;
   const [misuse, setMisuse] = useState(null); // { note, link } while the form is open
   const keep = async (mode) => {
-    if (mode === "delete" && !window.confirm("Delete your entry now? This can't be undone, and the employer can no longer buy it.")) return;
+    if (mode === "delete" && !(await ask("Delete your entry now? This can't be undone, and the employer can no longer buy it."))) return;
     setBusy(true);
     try {
       await api.post(`/tasks/${task._id}/creative/keep`, { mode });

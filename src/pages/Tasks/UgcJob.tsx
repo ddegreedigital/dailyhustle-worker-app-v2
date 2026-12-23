@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import api from "../../services/api";
+import { ask } from "../../utils/dialog";
 
 /**
  * A UGC campaign, for creators: read the brief, apply with a pitch, and if
@@ -198,7 +199,7 @@ export default function UgcJob({ task, notify }) {
       )}
 
       {job && ["applied", "awaiting_product", "concept", "concept_review", "drafting", "draft_review", "revising", "final"].includes(job.status) && (
-        <button type="button" className="btn btn-link btn-sm text-muted px-0" disabled={busy} onClick={() => { if (window.confirm(job.status === "applied" ? "Withdraw your application?" : "Withdraw from this job? You won't be paid for it.")) send("withdraw", {}, "Withdrawn."); }}>
+        <button type="button" className="btn btn-link btn-sm text-muted px-0" disabled={busy} onClick={async () => { if (await ask(job.status === "applied" ? "Withdraw your application?" : "Withdraw from this job? You won't be paid for it.")) send("withdraw", {}, "Withdrawn."); }}>
           {job.status === "applied" ? "Withdraw my application" : "Withdraw from this job"}
         </button>
       )}
