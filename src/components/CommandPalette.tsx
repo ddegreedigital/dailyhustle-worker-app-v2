@@ -17,7 +17,6 @@ const ITEMS: CommandItem[] = [
   { label: "Transactions", hint: "Screen", to: "/dashboard/transactions" },
   { label: "Notifications", hint: "Screen", to: "/dashboard/notifications" },
   { label: "Referrals", hint: "Screen", to: "/dashboard/referrals" },
-  { label: "Leaderboard", hint: "Screen", to: "/dashboard/leaderboard" },
   { label: "Support", hint: "Screen", to: "/dashboard/support" },
   { label: "Settings", hint: "Screen", to: "/dashboard/settings" },
   { label: "Toggle light / dark mode", hint: "Action", action: "theme" },

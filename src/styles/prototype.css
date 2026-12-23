@@ -1898,6 +1898,15 @@ body {
   border-radius: 9px;
 }
 
+.dh-main .form-select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .dh-main .form-control:focus,
 .dh-main .form-select:focus {
   border-color: var(--act);

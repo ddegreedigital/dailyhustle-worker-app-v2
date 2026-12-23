@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Outlet, NavLink, Link, useLocation } from "react-router-dom";
 import BackBar from "../components/common/BackBar";
+import PageBoundary from "../components/PageBoundary";
+import ResumeBanner from "../components/ResumeBanner";
 import CommandPalette from "../components/CommandPalette";
 import TourGuide from "../components/TourGuide";
 import { useTheme } from "../hooks/useThemeContext";
@@ -58,7 +60,6 @@ const MENU: NavItem[] = [
   { to: "/dashboard/transactions", label: "Transactions", icon: "list" },
   { to: "/dashboard/notifications", label: "Notifications", icon: "bell", badgeKey: "notifications" },
   { to: "/dashboard/referrals", label: "Referrals", icon: "users" },
-  { to: "/dashboard/leaderboard", label: "Leaderboard", icon: "trophy" },
   { to: "/dashboard/support", label: "Support", icon: "help" },
   { to: "/dashboard/settings", label: "Settings", icon: "gear" },
 ];
@@ -257,8 +258,11 @@ export default function DashboardLayout() {
         </nav>
 
         <main className="dh-main" id="main">
+          <ResumeBanner labels={{ proof: "Unfinished task proof" }} />
           <BackBar home="/dashboard" rules={BACK_RULES} />
-          <Outlet />
+          <PageBoundary>
+            <Outlet />
+          </PageBoundary>
         </main>
       </div>
 

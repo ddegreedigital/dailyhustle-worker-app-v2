@@ -3,11 +3,11 @@
 .dh-backbar button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 14px; border: 1px solid #f1c4c4; border-radius: 999px; background: #fff; color: #c62828; font-weight: 600; font-size: 14px; cursor: pointer; }
 .dh-backbar button:hover, .dh-backbar button:focus-visible { background: #fdecec; outline: 2px solid #c62828; outline-offset: 1px; }
 .dh-search { position: relative; display: flex; align-items: center; max-width: 420px; width: 100%; margin: 0 0 12px; }
-.dh-search input { width: 100%; min-height: 42px; padding: 8px 92px 8px 36px; border: 1px solid #d9d9d9; border-radius: 10px; font-size: 15px; background: #fff; color: #222; }
+.dh-search input { width: 100%; min-height: 42px; padding: 8px 14px 8px 36px; border: 1px solid #d9d9d9; border-radius: 10px; font-size: 15px; background: #fff; color: #222; }
+.dh-search:has(.dh-search-count) input { padding-right: 76px; }
 .dh-search input:focus { outline: 2px solid #c62828; border-color: #c62828; }
 .dh-search-icon { position: absolute; left: 11px; font-size: 14px; opacity: .6; pointer-events: none; }
 .dh-search-count { position: absolute; right: 12px; font-size: 12px; color: #777; }
 .dh-dark .dh-backbar button, [data-bs-theme="dark"] .dh-backbar button { background: transparent; border-color: #7a2a2a; color: #ff8a80; }
 .dh-dark .dh-search input, [data-bs-theme="dark"] .dh-search input { background: #1e1e1e; color: #eee; border-color: #444; }
-
 
