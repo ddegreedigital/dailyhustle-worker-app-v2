@@ -2,6 +2,7 @@ import { signInWithPopup, signInWithRedirect, getRedirectResult, AuthErrorCodes,
 import { auth, googleProvider, facebookProvider } from '../config/firebase';
 import { toast } from 'react-toastify';
 import api from './api';
+import { clearLocalDrafts } from '../utils/drafts';
 
 export interface OAuthSignInResult {
   user: User;
@@ -144,6 +145,7 @@ export const signOut = async () => {
     if (auth) await auth.signOut().catch(() => {});
     localStorage.removeItem('userToken');
     localStorage.removeItem('userLoggedIn');
+    clearLocalDrafts();
     toast.success('Signed out successfully');
   } catch (error) {
     console.error('Sign out error:', error);

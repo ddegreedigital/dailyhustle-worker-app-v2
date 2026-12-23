@@ -6,6 +6,7 @@ import { uploadFile } from "../../services/services";
 import logo from "../../../public/assets/logo.png";
 import safeHtml from "../../utils/safeHtml";
 import { reviewLabel } from "../../utils/reviewLabel";
+import { stripNumbering } from "../../utils/reviewNumbering";
 
 export default function ModalTask({ task, show, onClose, isAvailableTask = false }) {
   const { theme } = useTheme();
@@ -329,14 +330,14 @@ export default function ModalTask({ task, show, onClose, isAvailableTask = false
                 className="form-control mb-2"
                 readOnly
                 rows={3}
-                value={proofRecord?.closed_review_option || task.review_text || ''}
+                value={stripNumbering(proofRecord?.closed_review_option || task.review_text || '')}
                 style={{ backgroundColor: bg, color: text }}
               />
               <Button
                 className="rounded-pill text-white fw-semibold"
                 style={{ backgroundColor: primary, border: "none" }}
                 onClick={() => {
-                  const textToCopy = proofRecord?.closed_review_option || task.review_text;
+                  const textToCopy = stripNumbering(proofRecord?.closed_review_option || task.review_text);
                   if (textToCopy?.trim()) {
                     navigator.clipboard.writeText(textToCopy);
                     showNotification?.("Review text copied!", "success");

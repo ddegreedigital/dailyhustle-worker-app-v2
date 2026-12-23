@@ -11,6 +11,7 @@ import {
   submitTask,
 } from "../../services/services";
 import api, { setSessionExpiryHandler } from "../../services/api";
+import { clearLocalDrafts, keepDraftsThrough } from "../../utils/drafts";
 import { setFetchSessionExpiryHandler } from "../../services/fetchInterceptor";
 import { AppDataContext } from "../../hooks/AppDataContext";
 import type { ApiErrorShape, NotificationPayload, NotificationType, TaskItem, TaskProof, UserData } from "../../types";
@@ -66,8 +67,8 @@ export default function AppDataProvider({ children }: { children: ReactNode }) {
   const handleSessionExpiry = useCallback(() => {
     console.log('Session expired - logging out user');
     
-    // Clear auth data only (preserve theme, dismissal flags, and task referral links)
-    clearAuthStorage();
+    // Clear auth data only (preserve drafts, theme, dismissal flags, and task referral links)
+    keepDraftsThrough(clearAuthStorage);
     
     // Reset app state
     setUserLoggedIn(false);
@@ -259,6 +260,7 @@ export default function AppDataProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     await api.post("/auths/users/logout").catch(() => {});
     clearAuthStorage();
+    clearLocalDrafts();
     setUserLoggedIn(false);
     setUserData(DEFAULT_USER_DATA);
     setTasks([]);
