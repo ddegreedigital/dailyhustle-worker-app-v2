@@ -50,8 +50,8 @@ export default function QuickSignup() {
   const handleGoogleSignup = async () => {
     setLoading(true);
     try {
-      const { token } = await signInWithGoogle();
-      const res = await oauthLogin({ firebase_token: token });
+      const { provider, token } = await signInWithGoogle();
+      const res = await oauthLogin({ provider, token });
       if (res.data?.data || res.data?.status === 200) {
         localStorage.removeItem("userToken");
         localStorage.setItem("userLoggedIn", "true");
@@ -61,7 +61,7 @@ export default function QuickSignup() {
       }
     } catch (error) {
       console.error('Google signup error:', error);
-      toast.error('Google signup failed');
+      toast.error(error?.response?.data?.message || 'Google signup failed');
     } finally {
       setLoading(false);
     }
@@ -70,8 +70,8 @@ export default function QuickSignup() {
   const handleFacebookSignup = async () => {
     setLoading(true);
     try {
-      const { token } = await signInWithFacebook();
-      const res = await oauthLogin({ firebase_token: token });
+      const { provider, token } = await signInWithFacebook();
+      const res = await oauthLogin({ provider, token });
       if (res.data?.data || res.data?.status === 200) {
         localStorage.removeItem("userToken");
         localStorage.setItem("userLoggedIn", "true");
@@ -81,7 +81,7 @@ export default function QuickSignup() {
       }
     } catch (error) {
       console.error('Facebook signup error:', error);
-      toast.error('Facebook signup failed');
+      toast.error(error?.response?.data?.message || 'Facebook signup failed');
     } finally {
       setLoading(false);
     }
