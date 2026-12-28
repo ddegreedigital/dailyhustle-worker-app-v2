@@ -26,15 +26,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
    * Loads from localStorage or defaults to system preference
    */
   const [theme, setTheme] = useState<ThemeMode>(() => {
-    // 1. Check localStorage first
+    // 1. Check localStorage first; default strictly to light mode
     const saved = localStorage.getItem("dh_theme");
-    if (saved === "light" || saved === "dark") {
-      return saved;
-    }
-    // 2. Auto-detect system preference
-    return window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
+    return saved === "dark" ? "dark" : "light";
   });
 
   // ============================================================================
@@ -48,8 +42,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
    * 4. Logs theme change (debug only)
    */
   useEffect(() => {
-    // STEP 1: HTML Attribute (for CSS :root)
+    // STEP 1: HTML Attributes (for CSS :root & Bootstrap)
     document.documentElement.setAttribute("data-theme", theme);
+    document.documentElement.setAttribute("data-bs-theme", theme);
 
     // STEP 2: Save to localStorage
     localStorage.setItem("dh_theme", theme);

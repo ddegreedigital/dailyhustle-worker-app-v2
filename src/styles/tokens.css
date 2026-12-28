@@ -4,6 +4,7 @@
  * on phones (Apple HIG / Material), 16px form text on phones (stops iOS zoom),
  * body line height 1.5, nothing under 12px. */
 :root {
+  color-scheme: light;
   /* Brand red: #C62828 passes 4.5:1 for white text on red and red text on white. */
   --dh-red: #c62828;
   --dh-red-hover: #b71c1c;
@@ -195,6 +196,7 @@ body.dh-dark,
 [data-theme="dark"],
 .dark-mode,
 [data-bs-theme="dark"] {
+  color-scheme: dark;
   --dh-ink: #f1f3f5;
   --dh-muted: #adb5bd;
   --dh-line: #33383e;
