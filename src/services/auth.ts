@@ -1,5 +1,6 @@
 import { toast } from 'react-toastify';
 import api from './api';
+import { clearLocalDrafts, setDraftAccountId } from '../utils/drafts';
 
 export type OAuthProviderName = 'google' | 'facebook';
 
@@ -213,6 +214,8 @@ export const handleRedirectResult = async (): Promise<OAuthSignInResult | null> 
 export const signOut = async () => {
   try {
     await api.post('/auths/users/logout').catch(() => {});
+    clearLocalDrafts();
+    setDraftAccountId(null);
     localStorage.removeItem('userToken');
     localStorage.removeItem('userLoggedIn');
     toast.success('Signed out successfully');

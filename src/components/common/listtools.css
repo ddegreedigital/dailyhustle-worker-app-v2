@@ -1,0 +1,103 @@
+/* List tools: one row of search, filters, sort and view switch; wraps on phones. */
+.dh-lt{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end;margin:0 0 14px}
+.dh-lt .dh-search{flex:1 1 220px;margin:0!important}
+.dh-lt-field{display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:600;color:var(--bs-secondary-color,#6c757d);min-width:140px;flex:0 1 170px;margin:0}
+.dh-lt-field .form-select{min-height:40px;font-size:14px}
+.dh-lt-views{display:inline-flex;border:1px solid var(--bs-border-color,#dee2e6);border-radius:10px;overflow:hidden}
+.dh-lt-views button{border:0;background:var(--bs-body-bg,#fff);color:inherit;padding:8px 12px;min-height:40px;font-size:14px;font-weight:600;cursor:pointer}
+.dh-lt-views button[aria-pressed=true]{background:#c62828;color:#fff}
+.dh-lt-views button:focus-visible{outline:3px solid #f2b8b5;outline-offset:-3px}
+.dh-lt-count{font-size:13px;color:var(--bs-secondary-color,#6c757d);margin-left:auto;align-self:center;white-space:nowrap}
+@media (max-width:576px){.dh-lt-field{flex:1 1 calc(50% - 6px);min-width:0}.dh-lt-count{margin-left:0}}
+
+/* Grid view: every table row becomes a card, labelled from the headings. */
+.dh-lv-grid .table-responsive{overflow:visible}
+.dh-lv-grid table{border:0;background:transparent}
+.dh-lv-grid table,.dh-lv-grid table tbody,.dh-lv-grid table tr,.dh-lv-grid table td{display:block;width:auto!important}
+.dh-lv-grid table thead{display:none}
+.dh-lv-grid table tbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:12px}
+.dh-lv-grid table tr{border:1px solid var(--bs-border-color,#e3e3e3);border-radius:12px;padding:10px 14px;background:var(--bs-body-bg,#fff);box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.dh-lv-grid table td{border:0!important;padding:4px 0!important;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:right;background:transparent!important;white-space:normal!important}
+.dh-lv-grid table td::before{content:attr(data-label);font-weight:600;font-size:12.5px;color:var(--bs-secondary-color,#6c757d);text-align:left;flex:0 0 auto;max-width:45%}
+.dh-lv-grid table td[data-label=""]::before{content:none}
+.dh-lv-grid table td:first-child{display:block;text-align:left;font-size:15px;padding-bottom:6px!important;margin-bottom:4px;border-bottom:1px solid var(--bs-border-color,#eee)!important}
+.dh-lv-grid table td:first-child::before{display:block;margin-bottom:2px}
+.dh-lv-grid table td[colspan]{display:block;text-align:center}
+.dh-lv-grid table td[colspan]::before{content:none}
+/* Lists (list-group) as cards too. */
+.dh-lv-grid .list-group{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px;border:0}
+.dh-lv-grid .list-group-item{border:1px solid var(--bs-border-color,#e3e3e3)!important;border-radius:12px!important;flex-direction:column;align-items:flex-start!important}
+.dh-lv-grid .card:has(> .list-group){border:0;box-shadow:none!important;background:transparent}
+
+/* Hidden labels inside a scrolling table stay inside it (no sideways scroll on phones). */
+.dh-lv .table-responsive,.dh-lv [style*="overflow"]{position:relative}
+
+/* Card view: drop the desktop table width so cards fit a phone screen. */
+.dh-lv-grid table{min-width:0!important;width:100%!important;max-width:100%}
+.dh-lv-grid table td{min-width:0;overflow-wrap:break-word}
+.dh-lv-grid table td>*{min-width:0;max-width:100%}
+
+/* Worker Dark Mode Overrides */
+body.dark .dh-lt-field,
+body.dh-dark .dh-lt-field,
+[data-theme="dark"] .dh-lt-field,
+.dark-mode .dh-lt-field,
+[data-bs-theme="dark"] .dh-lt-field,
+body.dark .dh-lt-count,
+body.dh-dark .dh-lt-count,
+[data-theme="dark"] .dh-lt-count,
+.dark-mode .dh-lt-count,
+[data-bs-theme="dark"] .dh-lt-count {
+  color: #adb5bd;
+}
+body.dark .dh-lt-views,
+body.dh-dark .dh-lt-views,
+[data-theme="dark"] .dh-lt-views,
+.dark-mode .dh-lt-views,
+[data-bs-theme="dark"] .dh-lt-views {
+  border-color: #3a4048;
+}
+body.dark .dh-lt-views button,
+body.dh-dark .dh-lt-views button,
+[data-theme="dark"] .dh-lt-views button,
+.dark-mode .dh-lt-views button,
+[data-bs-theme="dark"] .dh-lt-views button {
+  background: #1c1f24;
+  color: #f1f3f5;
+}
+body.dark .dh-lt-views button[aria-pressed=true],
+body.dh-dark .dh-lt-views button[aria-pressed=true],
+[data-theme="dark"] .dh-lt-views button[aria-pressed=true],
+.dark-mode .dh-lt-views button[aria-pressed=true],
+[data-bs-theme="dark"] .dh-lt-views button[aria-pressed=true] {
+  background: #c62828;
+  color: #fff;
+}
+body.dark .dh-lv-grid table tr,
+body.dh-dark .dh-lv-grid table tr,
+[data-theme="dark"] .dh-lv-grid table tr,
+.dark-mode .dh-lv-grid table tr,
+[data-bs-theme="dark"] .dh-lv-grid table tr,
+body.dark .dh-lv-grid .list-group-item,
+body.dh-dark .dh-lv-grid .list-group-item,
+[data-theme="dark"] .dh-lv-grid .list-group-item,
+.dark-mode .dh-lv-grid .list-group-item,
+[data-bs-theme="dark"] .dh-lv-grid .list-group-item {
+  background: #1c1f24;
+  border-color: #33383e !important;
+  color: #f1f3f5;
+}
+body.dark .dh-lv-grid table td::before,
+body.dh-dark .dh-lv-grid table td::before,
+[data-theme="dark"] .dh-lv-grid table td::before,
+.dark-mode .dh-lv-grid table td::before,
+[data-bs-theme="dark"] .dh-lv-grid table td::before {
+  color: #adb5bd;
+}
+body.dark .dh-lv-grid table td:first-child,
+body.dh-dark .dh-lv-grid table td:first-child,
+[data-theme="dark"] .dh-lv-grid table td:first-child,
+.dark-mode .dh-lv-grid table td:first-child,
+[data-bs-theme="dark"] .dh-lv-grid table td:first-child {
+  border-bottom-color: #33383e !important;
+}

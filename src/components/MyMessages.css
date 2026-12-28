@@ -1,0 +1,39 @@
+.mym{max-width:1100px}
+.mym-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.mym-title{font-size:1.5rem;font-weight:700;margin:0 0 4px}
+.mym-sub{margin:0;color:#5f6670;max-width:60ch}
+.mym-note{min-height:1.2em;margin:8px 0;font-size:14px}
+.mym-grid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px;align-items:start}
+.mym-card{background:var(--card-bg,#fff);color:inherit;border:1px solid rgba(0,0,0,.08);border-radius:14px;padding:16px;min-width:0}
+.mym-index ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mym-index button{width:100%;text-align:left;background:none;border:1px solid rgba(0,0,0,.1);border-radius:10px;padding:8px 10px;color:inherit;font:inherit;cursor:pointer;display:grid;gap:2px}
+.mym-index button.on{border-color:#D32A1D;box-shadow:0 0 0 2px rgba(211,42,29,.15)}
+.mym-line{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mym-muted{color:#6b7280;font-size:13px}
+.mym-badge{display:inline-block;margin-left:6px;background:#D32A1D;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;font-weight:700}
+.mym-h{font-size:1.05rem;font-weight:700;margin:0 0 10px;overflow-wrap:anywhere}
+.mym-list{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:10px;max-height:420px;overflow:auto}
+.mym-list li{max-width:85%;padding:8px 12px;border-radius:12px;background:#f3f4f6;color:#1d2125}
+.mym-list li.me{justify-self:end;background:#FFF3F1}
+.mym-list li.mym-end{padding:0;background:none}
+.mym-meta{font-size:12px;color:#5f6670;margin-bottom:2px}
+.mym-text{white-space:pre-wrap;overflow-wrap:break-word}
+.mym-form{display:grid;gap:6px}
+.mym-form input,.mym-form textarea{width:100%;border:1px solid #d5d8dc;border-radius:8px;padding:8px 10px;font:inherit;background:#fff;color:#1d2125}
+.mym-row{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+.mym-btn{border:1px solid #d5d8dc;background:#fff;color:#1d2125;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}
+.mym-btn:disabled{opacity:.5;cursor:default}
+.mym-main{background:#D32A1D;border-color:#D32A1D;color:#fff}
+.mym-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+body.dark .mym-card,body.dh-dark .mym-card,[data-theme="dark"] .mym-card,.dark-mode .mym-card,[data-bs-theme="dark"] .mym-card{background:#1e2227;border-color:#33383e;color:#f1f3f5}
+body.dark .mym-index button,body.dh-dark .mym-index button,[data-theme="dark"] .mym-index button,.dark-mode .mym-index button,[data-bs-theme="dark"] .mym-index button{border-color:#33383e;color:#f1f3f5}
+body.dark .mym-list li,body.dh-dark .mym-list li,[data-theme="dark"] .mym-list li,.dark-mode .mym-list li,[data-bs-theme="dark"] .mym-list li{background:#2a2f35;color:#f1f3f5}
+body.dark .mym-list li.me,body.dh-dark .mym-list li.me,[data-theme="dark"] .mym-list li.me,.dark-mode .mym-list li.me,[data-bs-theme="dark"] .mym-list li.me{background:#3a2523}
+body.dark .mym-meta,body.dh-dark .mym-meta,[data-theme="dark"] .mym-meta,.dark-mode .mym-meta,[data-bs-theme="dark"] .mym-meta,
+body.dark .mym-muted,body.dh-dark .mym-muted,[data-theme="dark"] .mym-muted,.dark-mode .mym-muted,[data-bs-theme="dark"] .mym-muted{color:#b9bec4}
+body.dark .mym-form input,body.dark .mym-form textarea,body.dh-dark .mym-form input,body.dh-dark .mym-form textarea,[data-theme="dark"] .mym-form input,[data-theme="dark"] .mym-form textarea,.dark-mode .mym-form input,.dark-mode .mym-form textarea,[data-bs-theme="dark"] .mym-form input,[data-bs-theme="dark"] .mym-form textarea,
+body.dark .mym-btn,body.dh-dark .mym-btn,[data-theme="dark"] .mym-btn,.dark-mode .mym-btn,[data-bs-theme="dark"] .mym-btn{background:#2a2f35;color:#f1f3f5;border-color:#444a51}
+body.dark .mym-main,body.dh-dark .mym-main,[data-theme="dark"] .mym-main,.dark-mode .mym-main,[data-bs-theme="dark"] .mym-main{background:#D32A1D;border-color:#D32A1D;color:#fff}
+body.dark .mym-sub,body.dh-dark .mym-sub,[data-theme="dark"] .mym-sub,.dark-mode .mym-sub,[data-bs-theme="dark"] .mym-sub{color:#b9bec4}
+@media(max-width:760px){.mym-grid{grid-template-columns:1fr}.mym-list li{max-width:94%}}

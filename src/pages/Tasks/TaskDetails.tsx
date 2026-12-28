@@ -9,6 +9,11 @@ import WorkPlayer from "./WorkPlayer";
 import BriefPage from "./BriefPage";
 import UgcJob from "./UgcJob";
 import api from "../../services/api";
+import { reviewLabel } from "../../utils/reviewLabel";
+import { stripNumbering } from "../../utils/reviewNumbering";
+import SpecialEntries from "../../components/SpecialEntries";
+import useDraft from "../../hooks/useDraft";
+import ResumePrompt, { SavedNote } from "../../components/ResumePrompt";
 
 export default function TaskDetails() {
   const { theme } = useTheme();
@@ -18,16 +23,20 @@ export default function TaskDetails() {
   const { tasks, userData, onApplyFunc, showNotification, submitTaskProof } =
     useAppData();
   const [task, setTask] = useState(null);
-  const [proofFiles, setProofFiles] = useState([]);
+  const [proofFiles, setProofFiles] = useState<File[]>([]);
+  // Tasks with several links: one screenshot for each link, in order.
+  const [linkFiles, setLinkFiles] = useState<Array<{ file: File; url: string } | undefined>>([]);
   // Extra proof the campaign's workflow asks for (username, email used, code…).
-  const [proofValues, setProofValues] = useState({});
-  const [previewURLs, setPreviewURLs] = useState([]);
+  const [proofValues, setProofValues] = useState<Record<string, unknown>>({});
+  const [previewURLs, setPreviewURLs] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [taskProofId, setTaskProofId] = useState(null);
+  const [taskProofId, setTaskProofId] = useState<string | boolean | null>(null);
   const [loading, setLoading] = useState(true);
   const [confirmChecked, setConfirmChecked] = useState(false);
   const [reviewText, setReviewText] = useState("");
+  const [reviewTextNote, setReviewTextNote] = useState("");
   const [hasStarted, setHasStarted] = useState(false);
+  const [startingBiz, setStartingBiz] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Bank App Download extra fields
@@ -42,9 +51,67 @@ export default function TaskDetails() {
     "bank account opening & app download (special)";
   // Any "(Special)" category can be submitted more than once by the same worker.
   const isSpecialTask = task?.category?.trim().toLowerCase().includes("special");
+  // Special Tasks (not account opening): several entries at once, and more any time after.
+  const entriesMode = Boolean(isSpecialTask && !isBank);
   const isPolitical = task?.category === "Political Campaign";
   // Polls and other workflows without a screenshot field don't ask for one.
   const needsShot = !task?.workflow?.proof?.length || task.workflow.proof.some((f) => f.type === "shot");
+  const taskLinks: Array<{ url: string; label?: string }> =
+    Array.isArray(task?.links) && task.links.length > 1 ? task.links : [];
+  const multiLink = taskLinks.length > 1;
+  const linksReady = !multiLink || taskLinks.every((_, i) => Boolean(linkFiles[i]));
+  const pickLinkFile = (i: number, file: File | undefined) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) { showNotification?.("Only image files are allowed", "error"); return; }
+    if (file.size > 5 * 1024 * 1024) { showNotification?.("That file is over the 5MB limit", "error"); return; }
+    setLinkFiles((prev) => {
+      const next = [...prev];
+      if (next[i]?.url) URL.revokeObjectURL(next[i]!.url);
+      next[i] = { file, url: URL.createObjectURL(file) };
+      return next;
+    });
+  };
+  const gpsKeys: string[] = (task?.workflow?.proof || [])
+    .filter((f: { type?: string; key?: string }) => f.type === "gps")
+    .map((f: { key: string }) => f.key);
+  const keptValues = Object.fromEntries(
+    Object.entries(proofValues || {}).filter(([k]) => !gpsKeys.includes(k))
+  );
+  const proofDraft = useDraft<{ values: Record<string, unknown> }>({
+    kind: "proof",
+    key: String(taskId || ""),
+    enabled: Boolean(taskId),
+    data: { values: keptValues },
+    apply: (d) => {
+      if (d.values && typeof d.values === "object") {
+        setProofValues((v) => ({ ...d.values, ...v }));
+      }
+    },
+    isEmpty: !Object.values(keptValues).some((v) =>
+      typeof v === "string"
+        ? Boolean(v.trim())
+        : v && typeof v === "object"
+          ? Object.keys(v).length > 0
+          : false
+    ),
+    title: task?.title || "Task proof",
+    route: `/dashboard/tasks/${taskId}`,
+  });
+  const startBusiness = async () => {
+    if (!task?._id) return;
+    setStartingBiz(true);
+    try {
+      const res = await api.post("/tasks/start", { task_id: task._id });
+      const d = (res.data?.data || {}) as { _id?: string; business?: Record<string, unknown> };
+      if (d._id) { setHasStarted(true); setTaskProofId(d._id); }
+      if (d.business) setTask((t: Record<string, unknown> | null) => (t ? { ...t, business: d.business } : t));
+    } catch (e: unknown) {
+      const err = e as { response?: { data?: { message?: string } } };
+      showNotification?.(err?.response?.data?.message || "Couldn't start this task. Try again.", "error");
+    } finally {
+      setStartingBiz(false);
+    }
+  };
   const [locating, setLocating] = useState("");
   // Location proof: read the phone's GPS now; the server checks it is inside a target area.
   const checkLocation = (key) => {
@@ -105,17 +172,22 @@ export default function TaskDetails() {
             },
           );
           const data = await res.json();
-          setReviewText(data?.data?.closed_review_option || "");
+          setReviewText(stripNumbering(data?.data?.closed_review_option || ""));
+          setReviewTextNote(res.ok ? "" : data?.message || "Your review text isn't available right now.");
         } catch (error) {
           console.error("Failed to fetch review text", error);
+          setReviewTextNote("Couldn't load your review text. Check your connection and refresh.");
         }
       };
       fetchReviewText();
     }
-  }, [task, taskId]);
+    // Fetch again once the worker starts: the text is then fixed to them.
+  }, [task, taskId, hasStarted]);
 
   const handleStartJob = () => {
-    if (task.task_site) {
+    if (multiLink) {
+      // Several links: the worker opens each from the list below.
+    } else if (task.task_site) {
       window.open(task.task_site, "_blank");
     }
     if (!hasStarted) {
@@ -153,9 +225,13 @@ export default function TaskDetails() {
     });
   };
 
-  const handleSubmitProof = async (e) => {
+  const handleSubmitProof = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (proofFiles.length === 0 && needsShot) {
+    if (multiLink && !linksReady) {
+      showNotification?.(`Add one screenshot for each of the ${taskLinks.length} links`, "error");
+      return;
+    }
+    if (!multiLink && proofFiles.length === 0 && needsShot) {
       showNotification?.("Please upload at least one proof image", "error");
       return;
     }
@@ -179,8 +255,14 @@ export default function TaskDetails() {
     setIsSubmitting(true);
     try {
       // Upload all files in parallel
-      const uploadResults = await Promise.all(proofFiles.map(f => uploadFile(f)));
-      const srcs = uploadResults.map(r => r.data?.data?.[0]?.src).filter(Boolean);
+      let linkShots: string[] | null = null;
+      if (multiLink) {
+        const ups = await Promise.all(taskLinks.map((_, i) => uploadFile(linkFiles[i]!.file)));
+        linkShots = ups.map((r) => r.data?.data?.[0]?.src as string);
+        if (linkShots.some((x) => !x)) throw new Error("A screenshot didn't upload. Please try again.");
+      }
+      const uploadResults = multiLink ? [] : await Promise.all(proofFiles.map(f => uploadFile(f)));
+      const srcs = multiLink && linkShots ? [linkShots[0]] : uploadResults.map(r => r.data?.data?.[0]?.src as string).filter(Boolean);
       if (!srcs.length && needsShot) throw new Error("Upload failed — no URLs returned");
 
       const baseURL = import.meta.env.VITE_API_BASE_URL || "https://daily-hustle-backend-05mi.onrender.com/api/v1";
@@ -188,13 +270,13 @@ export default function TaskDetails() {
       // Campaigns with a workflow get one value per proof field; older ones just the screenshots.
       const wfFields = (task.workflow?.proof || []).filter((f) => f.type !== "shot");
       const shotField = (task.workflow?.proof || []).find((f) => f.type === "shot");
-      let src = srcs.length > 1 ? srcs : srcs[0];
+      let src: unknown = srcs.length > 1 ? srcs : srcs[0];
       if (wfFields.length) {
         const missing = wfFields.filter((f) => f.required && !String(proofValues[f.key] ?? "").trim());
         if (missing.length) throw new Error("Please add: " + missing.map((f) => f.label).join(", "));
         src = { ...(shotField ? { [shotField.key]: srcs.join(" ") } : {}), ...Object.fromEntries(wfFields.map((f) => [f.key, f.type === "check" ? (proofValues[f.key] ? "yes" : "") : String(proofValues[f.key] ?? "").trim()])) };
       }
-      const payload: Record<string, unknown> = { task_id: task._id, src };
+      const payload: Record<string, unknown> = { task_id: task._id, src, ...(linkShots && { link_proofs: linkShots }) };
       if (isSpecialTask) {
         // Credit whoever shared this special task's link (server re-validates).
         const referrer =
@@ -220,6 +302,7 @@ export default function TaskDetails() {
       const result = await response.json();
 
       if (response.ok) {
+        await proofDraft.clear();
         if (isBank) {
           // Stay here so the worker can add the next customer straight away.
           showNotification?.("Entry sent. It's paid once the bank confirms the account. You can add your next customer now.", "success");
@@ -484,7 +567,7 @@ export default function TaskDetails() {
               </div>
               {task.review_type && (
                 <div className="col-md-6 mb-3">
-                  <strong>Review Type:</strong> {task.review_type}
+                  <strong>Review type:</strong> {reviewLabel(task) || task.review_type}
                 </div>
               )}
               <div className="col-md-6 mb-3">
@@ -531,7 +614,47 @@ export default function TaskDetails() {
               </div>
             )}
 
-            {(!hasStarted || isSpecialTask) && (
+            {task.review_type?.toUpperCase() === "CLOSED" && reviewTextNote && !reviewText && (
+              <div className="alert alert-warning small mb-4" role="status">{reviewTextNote}</div>
+            )}
+
+            {task.category === "Review" && task.review_type?.toUpperCase() !== "CLOSED" && (
+              <div
+                className="mb-4 p-3"
+                style={{
+                  background: isDark ? "#2a2a2d" : "#f8f9fa",
+                  borderRadius: "8px",
+                  border: "1px solid var(--dh-line, #ddd)",
+                }}
+              >
+                <h2 className="h6 fw-bold mb-2" style={{ color: primary }}>
+                  ✍️ Open review: write your own
+                </h2>
+                <p className="small mb-0">
+                  Write the review yourself, in your own words. No review text is given for this job.
+                  Follow the instructions above, post it on the job site, then send the link and a screenshot.
+                </p>
+              </div>
+            )}
+
+            {multiLink && (
+              <div className="mt-4 p-3 rounded" style={{ border: `1px solid ${primary}33` }}>
+                <h2 className="h6 fw-bold mb-2">Do this on all {taskLinks.length} links</h2>
+                <ol className="ps-3 mb-1">
+                  {taskLinks.map((l) => (
+                    <li key={l.url} className="mb-1" style={{ overflowWrap: "anywhere" }}>
+                      {l.label ? <b>{l.label}: </b> : null}
+                      <a href={l.url} target="_blank" rel="noopener noreferrer">{l.url}</a>
+                    </li>
+                  ))}
+                </ol>
+                <p className="small text-muted mb-0">
+                  You&apos;re paid once, for the whole task, when all {taskLinks.length} screenshots are approved.
+                </p>
+              </div>
+            )}
+
+            {!entriesMode && (!hasStarted || isSpecialTask) && (
               <div className="mb-4 mt-4">
                 <ScreeningGate taskId={taskId}>
                 <button
@@ -549,6 +672,7 @@ export default function TaskDetails() {
               </div>
             )}
 
+            {entriesMode ? <SpecialEntries task={task} notify={showNotification} /> : (
             <div className="mb-4">
               <h2 className="h4 fw-bold mb-3" style={{ color: primary }}>
                 🚨 Read Carefully & Submit
@@ -556,6 +680,8 @@ export default function TaskDetails() {
               <p className="small mb-3">{needsShot ? "Send the proof this job asks for: the screenshots and details below." : "Answer below and send. No screenshot is needed."}</p>
 
               <h2 className="h6 fw-bold mb-3">Submit Details To Proceed</h2>
+              <ResumePrompt draft={proofDraft} what="proof (add any screenshots again)" />
+              <SavedNote draft={proofDraft} />
               <p className="small text-danger mb-2">⚠️ Incomplete Submission = No Payment</p>
 
               {isPolitical && task?.political && (
@@ -563,6 +689,26 @@ export default function TaskDetails() {
                   <b>Political job</b> for the {task.political.election?.name} election. Every post must show: <b>{task.political.sponsor}</b>. Closes {new Date(task.political.cutoff_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}, 24 hours before polling day.
                   {task.political.areas?.length > 0 && <> Do it inside: {task.political.areas.map((a) => a.name).join(", ")}.</>}
                   <div className="mt-1">Never accept money for your vote or voter card, never share your PVC, and do nothing at a polling unit. Nobody else sees that you took part.</div>
+                </div>
+              )}
+              {task?.business?.template === "business" && (
+                <div className="alert alert-light border small" role="note">
+                  <div className="fw-bold mb-1"><i className="bi bi-briefcase me-1" aria-hidden="true" />{task.business.provider} account for {task.business.business_name}</div>
+                  <div>The account belongs to the business, for its own use ({task.business.purpose === "Other" ? task.business.purpose_note : String(task.business.purpose || "").toLowerCase()}). Name it <b>{task.business.display_name}</b>, and start the address with <b>{task.business.name_pattern}</b>.</div>
+                  {task.business.recovery_hidden ? (
+                    <div className="mt-2">
+                      <div className="mb-2">Press Start to hold your place and see the business&apos;s recovery email and phone. You&apos;ll need them while you set up the account.</div>
+                      <button type="button" className="btn btn-danger btn-sm fw-semibold" disabled={startingBiz} onClick={startBusiness}>{startingBiz ? "Starting…" : "Start and show the recovery details"}</button>
+                    </div>
+                  ) : (
+                    <div className="mt-2 p-2 rounded-3" style={{ background: isDark ? "#3a2523" : "#fff7f6" }}>
+                      <div>Recovery email: <b>{task.business.recovery_email}</b></div>
+                      <div>Recovery phone: <b>{task.business.recovery_phone}</b></div>
+                      {task.business.profile && task.business.logo_url && <div>Logo: <a href={task.business.logo_url} target="_blank" rel="noopener noreferrer">open the logo</a></div>}
+                      {task.business.profile && task.business.signature && <div className="mt-1">Signature:<pre className="mb-0 small" style={{ whiteSpace: "pre-wrap", font: "inherit" }}>{task.business.signature}</pre></div>}
+                    </div>
+                  )}
+                  <div className="mt-2"><b>Never send the password</b>, here or anywhere. Remove any phone or email of your own from the account, then sign out on every device. The business takes the account over with its recovery details, and you&apos;re paid when they approve.</div>
                 </div>
               )}
               {task?.fmcg?.template === "fmcg" && (
@@ -601,22 +747,54 @@ export default function TaskDetails() {
                   ) : (<>
                     <label className="form-label fw-bold" htmlFor={`pf-${f.key}`}>{f.label}{f.required ? "" : " (optional)"}</label>
                     {isBank && f.key === "account_last4" ? (
-                      <input id={`pf-${f.key}`} className="form-control" inputMode="numeric" pattern="[0-9]{4}" autoComplete="off" placeholder="e.g. 4821" aria-describedby={`pf-${f.key}-hint`} value={proofValues[f.key] || ""} onChange={(e) => setProofValues({ ...proofValues, [f.key]: e.target.value.replace(/\D/g, "").slice(-4) })} />
+                      <input id={`pf-${f.key}`} className="form-control" inputMode="numeric" pattern="[0-9]{4}" autoComplete="off" placeholder="e.g. 4821" aria-describedby={`pf-${f.key}-hint`} value={String(proofValues[f.key] ?? "")} onChange={(e) => setProofValues({ ...proofValues, [f.key]: e.target.value.replace(/\D/g, "").slice(-4) })} />
                     ) : null}
                     {isBank && f.key === "account_last4" ? (
                       <div id={`pf-${f.key}-hint`} className="form-text">Only the last 4 digits are kept, even if you paste the full number.</div>
                     ) : isBank && f.key === "customer_name" ? (
-                      <input id={`pf-${f.key}`} className="form-control" autoComplete="off" placeholder="First and last name, as on the account" value={proofValues[f.key] || ""} onChange={(e) => setProofValues({ ...proofValues, [f.key]: e.target.value })} />
+                      <input id={`pf-${f.key}`} className="form-control" autoComplete="off" placeholder="First and last name, as on the account" value={String(proofValues[f.key] ?? "")} onChange={(e) => setProofValues({ ...proofValues, [f.key]: e.target.value })} />
                     ) : f.type === "text" ? (
-                      <textarea id={`pf-${f.key}`} className="form-control" rows={3} value={proofValues[f.key] || ""} onChange={(e) => setProofValues({ ...proofValues, [f.key]: e.target.value })} />
+                      <textarea id={`pf-${f.key}`} className="form-control" rows={3} value={String(proofValues[f.key] ?? "")} onChange={(e) => setProofValues({ ...proofValues, [f.key]: e.target.value })} />
                     ) : (
-                      <input id={`pf-${f.key}`} className="form-control" inputMode={f.type === "phone" ? "tel" : f.type === "email" ? "email" : "text"} value={proofValues[f.key] || ""} onChange={(e) => setProofValues({ ...proofValues, [f.key]: e.target.value })} placeholder={f.type === "handle" ? "@yourusername" : f.type === "link" ? "https://" : ""} />
+                      <input id={`pf-${f.key}`} className="form-control" inputMode={f.type === "phone" ? "tel" : f.type === "email" ? "email" : "text"} value={String(proofValues[f.key] ?? "")} onChange={(e) => setProofValues({ ...proofValues, [f.key]: e.target.value })} placeholder={f.type === "handle" ? "@yourusername" : f.type === "link" ? "https://" : ""} />
                     )}
                   </>)}
                 </div>
               ))}
 
-              {needsShot && <div className="mb-3">
+              {multiLink && (
+                <div className="mb-3">
+                  <label className="form-label fw-bold">One screenshot for each link ({taskLinks.length})</label>
+                  <ol className="ps-3 mb-0">
+                    {taskLinks.map((l, i) => (
+                      <li key={l.url} className="mb-3">
+                        <div className="small mb-1" style={{ overflowWrap: "anywhere" }}>
+                          {l.label ? <b>{l.label}: </b> : null}
+                          <a href={l.url} target="_blank" rel="noopener noreferrer">{l.url}</a>
+                        </div>
+                        <label className="visually-hidden" htmlFor={`lf${i}`}>Screenshot for link {i + 1}</label>
+                        <input
+                          id={`lf${i}`}
+                          type="file"
+                          accept="image/*"
+                          className="form-control form-control-sm"
+                          onChange={(e) => { pickLinkFile(i, e.target.files?.[0]); e.target.value = ""; }}
+                        />
+                        {linkFiles[i] && (
+                          <img
+                            src={linkFiles[i]!.url}
+                            alt={`Screenshot for link ${i + 1}`}
+                            className="rounded mt-2"
+                            style={{ width: 90, height: 90, objectFit: "cover", border: `2px solid ${primary}` }}
+                          />
+                        )}
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+
+              {needsShot && !multiLink && <div className="mb-3">
                 <label className="form-label fw-bold">Upload Screenshots</label>
                 <input
                   ref={fileInputRef}
@@ -807,7 +985,7 @@ export default function TaskDetails() {
                 onClick={handleSubmitProof}
                 disabled={
                   isSubmitting ||
-                  (needsShot && proofFiles.length === 0) ||
+                  (multiLink ? !linksReady : (needsShot && proofFiles.length === 0)) ||
                   !confirmChecked ||
                   (isAppDownload && (!accountName.trim() || !accountNumber.trim() || !amountDeposited.trim()))
                 }
@@ -823,6 +1001,7 @@ export default function TaskDetails() {
                       : "SUBMIT PROOF"}
               </button>
             </div>
+            )}
           </div>
         </div>
       </div>

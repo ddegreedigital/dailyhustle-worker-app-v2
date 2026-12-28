@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { ask } from "../../utils/dialog";
 import NotificationModal from "../../components/Modal/NotificationModal";
 import { useUserData } from "../../hooks/useUserDataContext";
 import { useTheme } from "../../hooks/useThemeContext";
@@ -118,8 +119,8 @@ export default function Notifications(_props: { show?: boolean; onHide?: () => v
   };
 
   // Handle deleting a single notification
-  const handleDeleteNotification = (notificationId) => {
-    if (window.confirm("Delete this notification?") && deleteNotification) {
+  const handleDeleteNotification = async (notificationId) => {
+    if ((await ask("Delete this notification?")) && deleteNotification) {
       deleteNotification(notificationId);
     }
   };

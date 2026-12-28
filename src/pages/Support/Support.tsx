@@ -2,10 +2,16 @@ import React, { useState } from "react";
 import { useTheme } from "../../hooks/useThemeContext";
 import { useAppData } from "../../hooks/AppDataContext";
 import { toast } from "react-toastify";
+import { useNavigate } from "react-router-dom";
+import { ask } from "../../utils/dialog";
+import api from "../../services/api";
+import type { ApiErrorShape } from "../../types";
 
 export default function Support() {
   const { theme } = useTheme();
   const { userData, addNotification, recordTaskHistory } = useAppData();
+  const navigate = useNavigate();
+  const [sending, setSending] = useState(false);
 
   const [activeTab, setActiveTab] = useState("faq");
   const [searchQuery, setSearchQuery] = useState("");
@@ -30,7 +36,7 @@ export default function Support() {
   // Tabs
   const tabs = [
     { id: "faq", icon: "question-circle", title: "FAQ" },
-    { id: "tickets", icon: "ticket-detailed", title: "Support Tickets" },
+    { id: "tickets", icon: "chat-dots", title: "Message the team" },
     { id: "contact", icon: "telephone", title: "Contact" },
   ];
 
@@ -72,29 +78,62 @@ export default function Support() {
       faq.answer.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  // Submit support ticket
-  const submitTicket = async (e) => {
-    e.preventDefault();
-    if (!ticketSubject || !ticketMessage) {
-      toast.error("❌ Please fill subject & message!");
+  // Send the message to the support team. By default it goes into the
+  // DailyHustle inbox (reply appears under Messages). Email or WhatsApp stay as other options.
+  const sendSupport = async (via: "app" | "email" | "whatsapp") => {
+    if (!ticketSubject.trim() || !ticketMessage.trim()) {
+      toast.error("Add a subject and a message first.");
       return;
     }
-    setLoading(true);
-    setTimeout(() => {
-      const ticketId = Date.now().toString().slice(-6);
-      addNotification({
-        title: "Ticket Submitted!",
-        message: `Ticket #${ticketId} created successfully.`,
-        type: "success",
-        category: "support",
-      });
-      recordTaskHistory("support", "ticket_created", `Support ticket #${ticketId}`);
-      
-      toast.success("✅ Ticket submitted! Expect a reply within 2hrs.");
+    if (via === "app") {
+      if (ticketSubject.trim().length < 3) {
+        toast.error("Make the subject a little longer.");
+        return;
+      }
+      setSending(true);
+      try {
+        const r = await api.post<{ data?: { _id?: string } }>("/users/me/messages", {
+          subject: ticketSubject.trim().slice(0, 120),
+          text: ticketMessage.trim().slice(0, 2000),
+        });
+        recordTaskHistory("support", "message_sent", `Support message: ${ticketSubject.trim()}`);
+        setTicketSubject("");
+        setTicketMessage("");
+        toast.success("Sent. The team usually replies within 2 hours on working days; the reply will be under Messages.");
+        navigate("/dashboard/messages", { state: { open: r.data?.data?._id } });
+      } catch (e: unknown) {
+        const err = e as ApiErrorShape;
+        toast.error(err?.response?.data?.message || "Couldn't send your message. Try again, or use email or WhatsApp.");
+      } finally {
+        setSending(false);
+      }
+      return;
+    }
+    const text = `${ticketSubject.trim()}\n\n${ticketMessage.trim()}`;
+    if (via === "whatsapp") {
+      window.open(`https://wa.me/2347035802057?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    } else {
+      window.location.href = `mailto:support@dailyhustle.com?subject=${encodeURIComponent(ticketSubject.trim())}&body=${encodeURIComponent(ticketMessage.trim())}`;
+    }
+    recordTaskHistory("support", "message_started", `Support message: ${ticketSubject.trim()}`);
+    const sent = await ask(
+      `Did your ${via === "whatsapp" ? "WhatsApp" : "email app"} open with your message?`,
+      {
+        confirm: "Yes, I sent it",
+        cancel: "No, keep my message",
+        title: `Send it in ${via === "whatsapp" ? "WhatsApp" : "your email app"}`,
+        danger: false,
+      }
+    );
+    if (sent) {
       setTicketSubject("");
       setTicketMessage("");
-      setLoading(false);
-    }, 1500);
+      toast.success("Thanks. The team usually replies within 2 hours on working days.");
+    }
+  };
+  const submitTicket = (e: React.FormEvent) => {
+    e.preventDefault();
+    void sendSupport("app");
   };
 
   // Quick contact buttons
@@ -191,7 +230,7 @@ export default function Support() {
   const renderTicketsTab = () => (
     <div>
       <h2 className="h6 fw-bold mb-3" style={{ color: textColor }}>
-        <i className="bi bi-ticket me-2"></i>Submit a Support Ticket
+        <i className="bi bi-ticket me-2"></i>Message the support team
       </h2>
       <form onSubmit={submitTicket}>
         <div className="mb-3">
@@ -228,23 +267,35 @@ export default function Support() {
             required
           />
         </div>
-        <button
-          type="submit"
-          disabled={loading}
-          className="btn w-100 fw-bold py-3 rounded-pill"
-          style={{ background: gradientBg, color: "#fff" }}
-        >
-          {loading ? (
-            <>
-              <span className="spinner-border spinner-border-sm me-2"></span>
-              Submitting...
-            </>
-          ) : (
-            <>
-              <i className="bi bi-send me-2"></i>Submit Ticket
-            </>
-          )}
-        </button>
+        <div className="d-grid gap-2">
+          <button
+            type="submit"
+            disabled={sending}
+            className="btn fw-bold py-3 rounded-pill"
+            style={{ background: gradientBg, color: "#fff" }}
+          >
+            <i className="bi bi-send me-2" aria-hidden="true"></i>
+            {sending ? "Sending…" : "Send to DailyHustle"}
+          </button>
+          <button
+            type="button"
+            className="btn btn-outline-secondary fw-bold py-3 rounded-pill"
+            onClick={() => void sendSupport("email")}
+          >
+            <i className="bi bi-envelope me-2" aria-hidden="true"></i>Send by email instead
+          </button>
+          <button
+            type="button"
+            className="btn btn-outline-success fw-bold py-3 rounded-pill"
+            onClick={() => void sendSupport("whatsapp")}
+          >
+            <i className="bi bi-whatsapp me-2" aria-hidden="true"></i>Send on WhatsApp
+          </button>
+        </div>
+        <p className="small text-muted mt-2 mb-0">
+          Send to DailyHustle puts your message in the DailyHustle inbox, and the reply appears
+          under Messages. Email and WhatsApp open your own app instead.
+        </p>
       </form>
     </div>
   );

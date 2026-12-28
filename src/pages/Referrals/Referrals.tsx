@@ -3,6 +3,8 @@ import { useTheme } from "../../hooks/useThemeContext";
 import { useAppData } from "../../hooks/AppDataContext";
 import { toast } from "react-toastify";
 import { getReferralHistory, getReferralStats, getUser, requestReferralCode, getReferralCode, getAvailableTasks } from "../../services/services";
+import { DATE_PRESETS, inDateRange, useViewMode } from "../../utils/listView";
+import { ListView, ViewSwitch } from "../../components/common/ListTools";
 
 interface ReferralItem {
   _id?: string;
@@ -35,11 +37,15 @@ export default function Referrals() {
   const { userData, addNotification, recordTaskHistory } = useAppData();
 
   const [copied, setCopied] = useState(false);
+  const [view, setView] = useViewMode("worker.referrals");
   const [copying, setCopying] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [referralData, setReferralData] = useState<{ data: ReferralItem[]; metadata: ReferralMetadata }>({ data: [], metadata: {} });
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [refDate, setRefDate] = useState("");
+  const [refEarned, setRefEarned] = useState("");
+  const [refSort, setRefSort] = useState<"new" | "old" | "earn">("new");
   const [stats, setStats] = useState({
     total_referrals: 0,
     total_referral_earnings: 0,
@@ -75,7 +81,23 @@ export default function Referrals() {
   const { username = userInfo.username || "User" } = userData || {};
 
   const itemsPerPage = 10;
-  const { data: referralHistory = [], metadata = {} } = referralData;
+  const { data: referralPage = [], metadata = {} } = referralData;
+  const referralHistory = referralPage
+    .filter(
+      (r) =>
+        inDateRange(r.date, refDate) &&
+        (!refEarned ||
+          (refEarned === "yes"
+            ? Number(r.earnings?.amount || 0) > 0
+            : !Number(r.earnings?.amount || 0)))
+    )
+    .sort(
+      refSort === "earn"
+        ? (a, b) => Number(b.earnings?.amount || 0) - Number(a.earnings?.amount || 0)
+        : refSort === "old"
+          ? (a, b) => new Date(a.date || 0).getTime() - new Date(b.date || 0).getTime()
+          : (a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime()
+    );
   const totalPages = metadata.pages || 1;
 
   const currentReferrals = stats.total_referrals;
@@ -631,6 +653,74 @@ export default function Referrals() {
             }}
           />
         </div>
+        <div className="d-flex flex-wrap gap-2 mb-3 align-items-center">
+          <select
+            aria-label="Joined"
+            className="form-select"
+            style={{
+              backgroundColor: isDark ? "#2a2a2d" : "#f8f9fa",
+              color: textColor,
+              border: `1px solid ${borderColor}`,
+              minHeight: 40,
+              maxWidth: 190,
+            }}
+            value={refDate}
+            onChange={(e) => setRefDate(e.target.value)}
+          >
+            {DATE_PRESETS.map(([v, l]) => (
+              <option key={v} value={v}>
+                {v ? `Joined: ${l}` : "Joined: any time"}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Earnings"
+            className="form-select"
+            style={{
+              backgroundColor: isDark ? "#2a2a2d" : "#f8f9fa",
+              color: textColor,
+              border: `1px solid ${borderColor}`,
+              minHeight: 40,
+              maxWidth: 210,
+            }}
+            value={refEarned}
+            onChange={(e) => setRefEarned(e.target.value)}
+          >
+            <option value="">All referrals</option>
+            <option value="yes">Earning for me</option>
+            <option value="no">Not earning yet</option>
+          </select>
+          <select
+            aria-label="Sort"
+            className="form-select"
+            style={{
+              backgroundColor: isDark ? "#2a2a2d" : "#f8f9fa",
+              color: textColor,
+              border: `1px solid ${borderColor}`,
+              minHeight: 40,
+              maxWidth: 190,
+            }}
+            value={refSort}
+            onChange={(e) => setRefSort(e.target.value as "new" | "old" | "earn")}
+          >
+            <option value="new">Newest first</option>
+            <option value="old">Oldest first</option>
+            <option value="earn">Most earned</option>
+          </select>
+          {(refDate || refEarned || searchTerm) && (
+            <button
+              type="button"
+              className="btn btn-link btn-sm"
+              onClick={() => {
+                setRefDate("");
+                setRefEarned("");
+                setSearchTerm("");
+              }}
+            >
+              Clear filters
+            </button>
+          )}
+        </div>
 
         <div
           className="rounded-4 shadow-sm"
@@ -644,48 +734,55 @@ export default function Referrals() {
               </p>
             </div>
           ) : (
-            <div className="table-responsive">
-              <table className="table table-hover mb-0">
-                <thead>
-                  <tr>
-                    <th style={{ color: textColor }}>Name</th>
-                    <th style={{ color: textColor }}>Email</th>
-                    <th style={{ color: textColor }}>Date</th>
-                    <th style={{ color: textColor }}>Earnings</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {referralHistory.length > 0 ? (
-                    referralHistory.map((referral) => (
-                      <tr key={referral._id}>
-                        <td style={{ color: textColor }}>
-                          <i className="bi bi-person-circle me-2"></i>
-                          {referral.first_name} {referral.last_name}
-                        </td>
-                        <td style={{ color: labelColor }}>{referral.email}</td>
-                        <td style={{ color: labelColor }}>
-                          {new Date(referral.date).toLocaleDateString()}
-                        </td>
-                        <td className="fw-bold" style={{ color: primary }}>
-                          +{referral.earnings?.currency || "NGN"}
-                          {(referral.earnings?.amount || 0).toLocaleString()}
-                        </td>
+            <>
+              <div className="d-flex justify-content-end mb-2 p-2 pb-0">
+                <ViewSwitch view={view} setView={setView} />
+              </div>
+              <ListView view={view}>
+                <div className="table-responsive">
+                  <table className="table table-hover mb-0">
+                    <thead>
+                      <tr>
+                        <th style={{ color: textColor }}>Name</th>
+                        <th style={{ color: textColor }}>Email</th>
+                        <th style={{ color: textColor }}>Date</th>
+                        <th style={{ color: textColor }}>Earnings</th>
                       </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td
-                        colSpan={4}
-                        className="text-center p-4"
-                        style={{ color: labelColor }}
-                      >
-                        No referrals found
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+                    </thead>
+                    <tbody>
+                      {referralHistory.length > 0 ? (
+                        referralHistory.map((referral) => (
+                          <tr key={referral._id}>
+                            <td style={{ color: textColor }}>
+                              <i className="bi bi-person-circle me-2"></i>
+                              {referral.first_name} {referral.last_name}
+                            </td>
+                            <td style={{ color: labelColor }}>{referral.email}</td>
+                            <td style={{ color: labelColor }}>
+                              {new Date(referral.date || 0).toLocaleDateString()}
+                            </td>
+                            <td className="fw-bold" style={{ color: primary }}>
+                              +{referral.earnings?.currency || "NGN"}
+                              {(referral.earnings?.amount || 0).toLocaleString()}
+                            </td>
+                          </tr>
+                        ))
+                      ) : (
+                        <tr>
+                          <td
+                            colSpan={4}
+                            className="text-center p-4"
+                            style={{ color: labelColor }}
+                          >
+                            No referrals found
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </ListView>
+            </>
           )}
 
           {/* Pagination */}

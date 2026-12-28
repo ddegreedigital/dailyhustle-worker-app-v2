@@ -11,6 +11,7 @@ import RollingJacketCard from "../../components/RollingJacket/RollingJacketCard"
 import TaskCategoriesRewards from "../../components/TaskCategoriesRewards/TaskCategoriesRewards";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import AlertsCard from "../../components/AlertsCard";
+import StartedTasks from "../../components/StartedTasks";
 
 
 
@@ -170,7 +171,7 @@ export default function Dashboard() {
           color: var(--text);
           min-height: 100vh;
           padding: 1rem;
-          font-family: "Inter", system-ui, sans-serif;
+          font-family: "Poppins", system-ui, sans-serif;
         }
 
         /* Header */
@@ -377,6 +378,7 @@ export default function Dashboard() {
       {/* Dashboard Content */}
       <section className="dh-dash">
         <AlertsCard text="Get an alert when new tasks go live and when your work is approved or paid." />
+        <StartedTasks />
         {/* Dashboard Title */}
         <h1 style={{
           fontSize: '1.8rem',

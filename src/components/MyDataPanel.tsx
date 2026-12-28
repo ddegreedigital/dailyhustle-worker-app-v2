@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { downloadMyData, getMyDataRequests, makeDataRequest } from "../services/services";
+import { ask } from "../utils/dialog";
 
 const msg = (e, d) => e?.response?.data?.message || d;
 const LABEL = { copy: "Copy of my data", deletion: "Delete my account", correction: "Correct my details", objection: "Object to a use of my data" };
@@ -22,7 +23,7 @@ export default function MyDataPanel() {
     } catch (e) { toast.error(msg(e, "Couldn't prepare your data.")); } finally { setBusy(false); }
   };
   const send = async () => {
-    if (kind === "deletion" && !window.confirm("Delete your account? Your details are removed and you won't be able to log in. Payment records the law requires are kept. Withdraw or use your balance first.")) return;
+    if (kind === "deletion" && !(await ask("Delete your account? Your details are removed and you won't be able to log in. Payment records the law requires are kept. Withdraw or use your balance first."))) return;
     setBusy(true);
     try { await makeDataRequest(kind, details); toast.success("Request received. We'll answer within 30 days."); setKind(""); setDetails(""); load(); }
     catch (e) { toast.error(msg(e, "Couldn't send the request.")); } finally { setBusy(false); }

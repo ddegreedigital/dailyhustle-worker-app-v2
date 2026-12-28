@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { Pagination, Badge, Modal, Button } from "react-bootstrap";
+import { Pagination, Modal, Button } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import { useAppData } from "../../hooks/AppDataContext";
 import { useTheme } from "../../hooks/useThemeContext";
@@ -10,8 +10,10 @@ import AppealButton from "../../components/Appeal/AppealButton";
 import StarRating from "../../components/StarRating";
 import { rateEmployer } from "../../services/services";
 import { toast } from "react-toastify";
-import SearchBox from "../../components/common/SearchBox";
-import { searchList } from "../../utils/search";
+import { ListTools } from "../../components/common/ListTools";
+import { useList } from "../../utils/listView";
+import StartedTasks from "../../components/StartedTasks";
+import { reviewLabel } from "../../utils/reviewLabel";
 
 export default function Tasks() {
   const { theme } = useTheme();
@@ -26,7 +28,6 @@ export default function Tasks() {
   const [selectedTask, setSelectedTask] = useState(null);
   const [showEditModal, setShowEditModal] = useState(false);
   const [page, setPage] = useState(1);
-  const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
   const [pendingApplyId, setPendingApplyId] = useState(null);
   const perPage = 6;
@@ -62,7 +63,56 @@ export default function Tasks() {
     setPage(1);
   }, [activeTab]);
 
-  const matched = useMemo(() => searchList(filteredTasks, query), [filteredTasks, query]);
+  // The task itself: available tasks come bare, my tasks come wrapped in my proof.
+  const tk = (t: Record<string, unknown>) =>
+    ((activeTab === "available" ? t : (t.task as Record<string, unknown>) || t) as Record<string, unknown>);
+  const pay = (t: Record<string, unknown>) =>
+    Number((tk(t)?.reward as { amount_per_worker?: number } | undefined)?.amount_per_worker ?? 0);
+  const left = (t: Record<string, unknown>) => {
+    const slots = tk(t)?.slots as { max?: number; used?: number } | undefined;
+    return (slots?.max ?? 0) - (slots?.used ?? 0);
+  };
+  const list = useList<Record<string, unknown>>(`worker.tasks.${activeTab}`, filteredTasks as Record<string, unknown>[], {
+    filters: [
+      { key: "cat", label: "Category", get: (t) => tk(t)?.category },
+      {
+        key: "pay",
+        label: "You earn",
+        all: "Any amount",
+        options: [
+          ["50", "₦50 or more"],
+          ["100", "₦100 or more"],
+          ["200", "₦200 or more"],
+          ["500", "₦500 or more"],
+          ["1000", "₦1,000 or more"],
+        ],
+        get: pay,
+        match: (t, v) => pay(t) >= Number(v),
+      },
+      ...(activeTab === "available"
+        ? []
+        : [{ key: "st", label: "Status", get: (t: Record<string, unknown>) => String(t.approval_status || "").toLowerCase() }]),
+    ],
+    sorts: [
+      { key: "def", label: activeTab === "available" ? "Recommended" : "Most recent", cmp: () => 0 },
+      { key: "pay", label: "Highest pay", cmp: (a, b) => pay(b) - pay(a) },
+      ...(activeTab === "available" ? [{ key: "left", label: "Most places left", cmp: (a: Record<string, unknown>, b: Record<string, unknown>) => left(b) - left(a) }] : []),
+      {
+        key: "az",
+        label: "Title A–Z",
+        cmp: (a, b) => String(tk(a)?.title || "").localeCompare(String(tk(b)?.title || "")),
+      },
+    ],
+    views: true,
+    defaultView: "grid",
+  });
+  const matched = list.shown;
+  useEffect(() => { setPage(1); }, [list.q, list.f, list.sort]);
+  const openTask = (task: Record<string, unknown>) => {
+    const isSpecial = String(task.category || "").toLowerCase().includes("special");
+    if (activeTab === "available" && isSpecial) setPendingApplyId(String(task._id || ""));
+    else navigate(`/dashboard/tasks/${String(task._id || "")}`);
+  };
   const totalPages = Math.ceil(matched.length / perPage);
   const visible = useMemo(() => {
     return matched.slice((page - 1) * perPage, page * perPage);
@@ -76,6 +126,7 @@ export default function Tasks() {
       <h1 className="h2 text-center fw-bold mb-4" style={{ color: palette.red }}>
         Tasks
       </h1>
+      <StartedTasks />
       {/* Tabs */}
       <div className="d-flex justify-content-center flex-wrap gap-2 mb-4" style={{ flexDirection: "row" }}>
         {["available", "ongoing", "completed"].map((tab) => (
@@ -102,8 +153,8 @@ export default function Tasks() {
           </button>
         ))}
       </div>
-      <div className="d-flex justify-content-center">
-        <SearchBox value={query} onChange={(v) => { setQuery(v); setPage(1); }} placeholder="Search tasks" count={matched.length} total={filteredTasks.length} />
+      <div className="mx-auto" style={{ maxWidth: 1100 }}>
+        <ListTools list={list} placeholder="Search tasks" />
       </div>
       {/* Task List */}
       {loading ? (
@@ -116,9 +167,90 @@ export default function Tasks() {
             <span className="visually-hidden">Loading...</span>
           </div>
         </div>
+      ) : visible.length > 0 && list.view === "table" ? (
+        <div className="card mx-auto p-0" style={{ maxWidth: 1100 }}>
+          <div className="table-responsive">
+            <table className="table align-middle mb-0">
+              <caption className="visually-hidden">{activeTab} tasks</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Task</th>
+                  <th scope="col">You earn</th>
+                  <th scope="col">Places</th>
+                  {activeTab !== "available" && <th scope="col">Status</th>}
+                  <th scope="col"><span className="visually-hidden">Open</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {visible.map((t, index) => {
+                  const task = tk(t);
+                  if (!task) return null;
+                  const slots = task.slots as { used?: number; max?: number } | undefined;
+                  return (
+                    <tr key={String(task._id || index)}>
+                      <td>
+                        <div className="fw-semibold">{String(task.title || "")}</div>
+                        <div className="small text-uppercase" style={{ color: palette.label }}>
+                          {String(task.category || "")}
+                          {reviewLabel(task) ? ` · ${reviewLabel(task)}` : ""}
+                        </div>
+                      </td>
+                      <td className="text-nowrap fw-semibold">₦{pay(t).toLocaleString()}</td>
+                      <td className="text-nowrap small">{slots?.used ?? 0}/{slots?.max ?? 0}</td>
+                      {activeTab !== "available" && (
+                        <td className="small">
+                          {String(t.approval_status || "").replace(/^./, (c) => c.toUpperCase())}
+                        </td>
+                      )}
+                      <td className="text-end">
+                        {activeTab !== "completed" ? (
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-sm rounded-pill"
+                            style={{ minHeight: 40, minWidth: 90 }}
+                            onClick={() => openTask(task)}
+                          >
+                            {activeTab === "available" ? "Apply" : "View proof"}
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            className="btn btn-outline-secondary btn-sm rounded-pill"
+                            style={{ minHeight: 40 }}
+                            onClick={() => navigate(`/dashboard/tasks/${String(task._id || "")}`)}
+                          >
+                            Open
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
       ) : visible.length > 0 ? (
-        visible.map((t, index) => {
-          const task = activeTab === "available" ? t : t.task || t;
+        <div
+          className="dh-task-grid mx-auto"
+          style={{
+            maxWidth: 1100,
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
+            gap: 16,
+            alignItems: "start",
+          }}
+        >
+        {visible.map((t, index) => {
+          const task = tk(t) as {
+            _id?: string;
+            title?: string;
+            category?: string;
+            review_type?: string;
+            review_info?: { left?: number; reviews?: number };
+            reward?: { amount_per_worker?: number; amount?: number; currency?: string };
+            slots?: { used?: number; max?: number };
+          };
           const userStatus =
             activeTab === "ongoing" || activeTab === "completed"
               ? String(t.approval_status || "").toUpperCase()
@@ -144,9 +276,9 @@ export default function Tasks() {
                         <b>You earn:</b> ₦
                         {(task.reward?.amount_per_worker ?? 0).toLocaleString()}
                       </div>
-                      {task.review_type && (
-                        <div>
-                          <b>Review:</b> {task.review_type}
+                      {reviewLabel(task) && (
+                        <div className="small">
+                          <b>Review:</b> {reviewLabel(task)}
                         </div>
                       )}
                     </div>
@@ -220,18 +352,18 @@ export default function Tasks() {
                             not paid
                           </span>
                         )}
-                        {userStatus === "APPROVED" && t.bonus_total > 0 && (
+                        {userStatus === "APPROVED" && Number(t.bonus_total || 0) > 0 && (
                           <div className="text-success small">+₦{Number(t.bonus_total).toLocaleString()} bonus</div>
                         )}
-                        {userStatus === "APPROVED" && t.auto_approved_overdue && (
-                          <div className="text-muted small">Paid automatically (employer didn't review in time)</div>
+                        {userStatus === "APPROVED" && Boolean(t.auto_approved_overdue) && (
+                          <div className="text-muted small">Paid automatically (employer didn&apos;t review in time)</div>
                         )}
                         {userStatus === "REJECTED" && (
-                          <AppealButton proofId={t.proof_id} reason={t.advertiser_rejection_reason} status={t.appeal_status} />
+                          <AppealButton proofId={String(t.proof_id || "")} reason={String(t.advertiser_rejection_reason || "")} status={String(t.appeal_status || "")} />
                         )}
-                        {(userStatus === "APPROVED" || userStatus === "REJECTED") && t.proof_id && (
+                        {(userStatus === "APPROVED" || userStatus === "REJECTED") && Boolean(t.proof_id) && (
                           <div className="mt-2 text-start"><div className="small text-muted">Rate this employer</div>
-                            <StarRating label="Rate this employer" tags={["Clear instructions", "Fair review", "Fast review", "Unclear instructions", "Unfair rejection", "Slow review"]} onRate={async (st, tg) => { try { await rateEmployer(t.proof_id, st, tg); toast.success("Thanks for rating."); } catch (e) { toast.error(e?.response?.data?.message || "Couldn't save the rating."); throw e; } }} />
+                            <StarRating label="Rate this employer" tags={["Clear instructions", "Fair review", "Fast review", "Unclear instructions", "Unfair rejection", "Slow review"]} onRate={async (st: number, tg: string[]) => { try { await rateEmployer(String(t.proof_id), st, tg); toast.success("Thanks for rating."); } catch (e: unknown) { const err = e as { response?: { data?: { message?: string } } }; toast.error(err?.response?.data?.message || "Couldn't save the rating."); throw e; } }} />
                           </div>
                         )}
                       </div>
@@ -244,16 +376,7 @@ export default function Tasks() {
                     <button
                       className="btn btn-primary rounded-pill"
                       style={{ minWidth: "100px", flex: "1" }}
-                      onClick={() => {
-                        const isSpecial = String(task.category || "")
-                          .toLowerCase()
-                          .includes("special");
-                        if (activeTab === "available" && isSpecial) {
-                          setPendingApplyId(task._id);
-                        } else {
-                          navigate(`/dashboard/tasks/${task._id}`);
-                        }
-                      }}
+                      onClick={() => openTask(task as Record<string, unknown>)}
                     >
                       {activeTab === "available" ? "Apply" : "View Proof"}
                     </button>
@@ -262,16 +385,19 @@ export default function Tasks() {
               </div>
             </div>
           );
-        })
+        })}
+        </div>
       ) : (
         <div className="text-center py-5" style={{ color: palette.label }}>
-          {query && filteredTasks.length
-            ? `No tasks match “${query}”.`
-            : activeTab === "available"
-            ? "No available tasks right now. Check back soon!"
-            : activeTab === "ongoing"
-              ? "You have no ongoing tasks."
-              : "You have no completed tasks yet."}
+          {list.active && filteredTasks.length ? (
+            <>No tasks match. <button type="button" className="btn btn-link p-0 align-baseline" onClick={list.clear}>Clear search and filters</button></>
+          ) : activeTab === "available" ? (
+            "No available tasks right now. Check back soon!"
+          ) : activeTab === "ongoing" ? (
+            "You have no ongoing tasks."
+          ) : (
+            "You have no completed tasks yet."
+          )}
         </div>
       )}
       {/* Pagination */}

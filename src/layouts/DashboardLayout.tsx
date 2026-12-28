@@ -3,6 +3,9 @@ import Sidebar from "../components/Navigation/Sidebar";
 import Header from "../components/Navigation/Header";
 import { Outlet, useLocation } from "react-router-dom";
 import BackBar from "../components/common/BackBar";
+import ResumeBanner from "../components/ResumeBanner";
+import PageBoundary from "../components/PageBoundary";
+import TourGuide from "../components/tour/TourGuide";
 
 // Pages with their own Back (null), or where Back goes after a fresh open.
 const BACK_RULES: Array<[string, string | null]> = [
@@ -51,8 +54,12 @@ export default function DashboardLayout() {
       {/* MAIN SECTION */}
       <main className="dashboard-main">
         <div className="dashboard-content">
+          <ResumeBanner labels={{ proof: "Unfinished proof" }} />
           <BackBar home="/dashboard" rules={BACK_RULES} />
-          <Outlet />
+          <PageBoundary>
+            <Outlet />
+          </PageBoundary>
+          <TourGuide app="worker" />
         </div>
       </main>
     </div>

@@ -5,7 +5,7 @@ import { useAppData } from "../../hooks/AppDataContext";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import { getTransactions, getRollingJacket, getPayoutOptions } from "../../services/services";
-import { WithdrawSheet, CashoutSheet, HeldWithdrawals } from "./PayoutPanel";
+import { WithdrawSheet, CashoutSheet, HeldWithdrawals, HeldEarnings } from "./PayoutPanel";
 
 export default function Wallet() {
   const { theme } = useTheme();
@@ -78,6 +78,7 @@ export default function Wallet() {
         Wallet & Earnings
       </h1>
       <p style={{ color: label }}>Manage your transfers securely</p>
+      <HeldEarnings />
       <HeldWithdrawals transactions={transactions} onChanged={afterPayout} onVerify={() => (setShowKycModal ? setShowKycModal(true) : navigate("/kyc"))} />
 
       {/* Balance Card */}

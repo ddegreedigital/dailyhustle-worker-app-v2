@@ -90,6 +90,8 @@ export const verifyUsername = (username: string) => api.post("/auths/users/verif
 /* ------------------- ONBOARDING ------------------- */
 export const completeOnboarding = (payload: RequestPayload) => api.post("/auths/users/onboarding", payload);
 export const claimBonus = (amount: number, percentage: number) => api.post("/auths/users/claim-bonus", { amount, percentage });
+export const getBonusOptions = () => api.get("/auths/users/bonus-options");
+export const getHeldPayouts = () => api.get("/users/me/held-payouts");
 
 /* ------------------- BANK DETAILS ------------------- */
 export const getBanks = () => api.get("/users/banks");
@@ -106,6 +108,7 @@ export const requestWithdrawal = (payload: RequestPayload) => api.post("/users/m
 export const cancelHeldWithdrawal = (id: string) => api.post(`/users/me/withdrawals/${id}/cancel`);
 // Airtime, data, electricity, cable TV or campaign credits.
 export const cashout = (payload: RequestPayload) => api.post("/users/me/cashout", payload);
+export const getCashoutPlans = (kind: string, provider: string) => api.get("/users/me/cashout-plans", { params: { kind, provider } });
 // Earnings over time, by work type, and approval rate.
 export const getInsights = (days = 30) => api.get("/tasks/insights/users", { params: { days } });
 

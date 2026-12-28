@@ -1,0 +1,38 @@
+.tg-card,.tg-offer{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:3000;width:min(440px,calc(100vw - 32px));max-height:min(78vh,640px);overflow:auto;overscroll-behavior:contain;background:#fff;color:#1d2125;border:1px solid #e6e8eb;border-top:4px solid #D32A1D;border-radius:14px;box-shadow:0 18px 48px rgba(0,0,0,.22);padding:16px 18px;font-size:14px;line-height:1.5;text-align:left}
+.tg-k{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#D32A1D;margin-bottom:4px}
+.tg-card h3{font-size:18px;margin:0 0 6px;font-weight:700;color:inherit}
+.tg-what{margin:0 0 10px}
+.tg-h{font-weight:700;font-size:13px;margin:10px 0 4px}
+.tg-card ul{margin:0;padding-left:20px}
+.tg-card li{margin:3px 0}
+.tg-rules li::marker{color:#D32A1D}
+.tg-tip{background:#FFF3F1;border-radius:8px;padding:8px 10px;margin:12px 0 0}
+.tg-bar{height:4px;background:#f0f1f3;border-radius:4px;margin:12px 0;overflow:hidden}
+.tg-bar i{display:block;height:100%;background:#D32A1D}
+.tg-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tg-sp{flex:1}
+.tg-btn{border:1px solid #d5d8dc;background:#fff;color:#1d2125;border-radius:8px;padding:7px 14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.tg-btn:disabled{opacity:.45;cursor:default}
+.tg-main{background:#D32A1D;border-color:#D32A1D;color:#fff}
+.tg-btn:focus-visible,.tg-jump select:focus-visible{outline:3px solid #f4a29b;outline-offset:2px}
+.tg-jump select{max-width:190px;border:1px solid #d5d8dc;border-radius:8px;padding:6px;background:#fff;color:#1d2125}
+.tg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.tg-offer p{margin:6px 0 10px}
+.tg-offer small{display:block;margin-top:8px;color:#5f6670}
+.tg-hl{outline:3px solid #D32A1D!important;outline-offset:2px;border-radius:10px}
+.tg-nav-btn{background:none;border:0;width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit}
+[data-theme="dark"] .tg-card,[data-theme="dark"] .tg-offer,[data-bs-theme="dark"] .tg-card,[data-bs-theme="dark"] .tg-offer,.dh-dark .tg-card,.dh-dark .tg-offer,.dark .tg-card,.dark .tg-offer,body.dark .tg-card,body.dark .tg-offer,.dark-mode .tg-card,.dark-mode .tg-offer{background:#1e2227;color:#f1f3f5;border-color:#33383e}
+[data-theme="dark"] .tg-btn,[data-bs-theme="dark"] .tg-btn,.dh-dark .tg-btn,.dark .tg-btn,body.dark .tg-btn,.dark-mode .tg-btn,[data-theme="dark"] .tg-jump select,[data-bs-theme="dark"] .tg-jump select,.dh-dark .tg-jump select,.dark .tg-jump select,body.dark .tg-jump select,.dark-mode .tg-jump select{background:#2a2f35;color:#f1f3f5;border-color:#444a51}
+[data-theme="dark"] .tg-main,[data-bs-theme="dark"] .tg-main,.dh-dark .tg-main,.dark .tg-main,body.dark .tg-main,.dark-mode .tg-main{background:#D32A1D;border-color:#D32A1D}
+[data-theme="dark"] .tg-tip,[data-bs-theme="dark"] .tg-tip,.dh-dark .tg-tip,.dark .tg-tip,body.dark .tg-tip,.dark-mode .tg-tip{background:#3a2523}
+[data-theme="dark"] .tg-offer small,[data-bs-theme="dark"] .tg-offer small,.dh-dark .tg-offer small,body.dark .tg-offer small,.dark-mode .tg-offer small{color:#b9bec4}
+[data-theme="dark"] .tg-bar,[data-bs-theme="dark"] .tg-bar,.dh-dark .tg-bar,body.dark .tg-bar,.dark-mode .tg-bar{background:#33383e}
+@media(max-width:600px){.tg-card,.tg-offer{left:12px;right:12px;width:auto;bottom:max(12px,env(safe-area-inset-bottom));max-height:70vh;padding:14px}.tg-jump{width:100%}.tg-jump select{max-width:none;width:100%}.tg-sp{display:none}.tg-btn{flex:1}}
+
+.tg-flow{margin:8px 0 0;border:1.5px solid #F2D9D6;border-radius:10px;padding:4px 10px;background:#FFFAF9}
+.tg-flow summary{cursor:pointer;font-weight:600;color:#B3241A;min-height:36px;display:flex;align-items:center}
+.tg-flow summary:focus-visible{outline:2px solid #D32A1D;outline-offset:2px;border-radius:6px}
+.tg-flow ol{margin:4px 0 6px;padding-left:20px;font-size:.92em}
+.tg-flow li{margin:3px 0}
+[data-theme="dark"] .tg-flow,[data-bs-theme="dark"] .tg-flow,.dh-dark .tg-flow,.dark .tg-flow,body.dark .tg-flow,.dark-mode .tg-flow{background:#2b1f1e;border-color:#4a3432}
+[data-theme="dark"] .tg-flow summary,[data-bs-theme="dark"] .tg-flow summary,.dh-dark .tg-flow summary,.dark .tg-flow summary,body.dark .tg-flow summary,.dark-mode .tg-flow summary{color:#FF8A80}

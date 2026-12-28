@@ -18,6 +18,7 @@ const Leaderboard = lazy(() => import("./pages/Leaderboard/Leaderboard"));
 const Notifications = lazy(() => import("./pages/Notification/Notifications"));
 const Transactions = lazy(() => import("./pages/Transactions/Transactions"));
 const Support = lazy(() => import("./pages/Support/Support"));
+const MyMessages = lazy(() => import("./components/MyMessages"));
 const Settings = lazy(() => import("./pages/Settings/Settings"));
 const Layout = lazy(() => import("./layouts/DashboardLayout"));
 const Login = lazy(() => import("./pages/auth/Login/login"));
@@ -180,6 +181,7 @@ export default function App() {
           <Route path="transactions" element={<Transactions />} />
           <Route path="leaderboard" element={<Leaderboard />} />
           <Route path="support" element={<Support />} />
+          <Route path="messages" element={<MyMessages />} />
           <Route path="settings" element={<Settings />} />
         </Route>
 

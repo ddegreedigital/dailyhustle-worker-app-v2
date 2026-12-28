@@ -2,8 +2,9 @@ import React from 'react';
 
 function Leaderboard() {
     return (
-        <div>
-            Page is coming soon, keep hustling !!!!😁
+        <div className="container py-4" style={{ maxWidth: 720 }}>
+            <h1 className="h2 fw-bold mb-2">Leaderboard</h1>
+            <div className="card p-4 text-center"><p className="mb-1 fw-semibold">Coming soon</p><p className="text-muted mb-0">Rankings of top workers by approved tasks will show here. Keep hustling!</p></div>
         </div>
     );
 }
