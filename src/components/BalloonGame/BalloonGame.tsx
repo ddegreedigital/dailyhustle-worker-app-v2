@@ -1,21 +1,54 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import { claimBonus } from "../../services/services";
+import { claimBonus, getBonusOptions } from "../../services/services";
 
-// ─── Config — rewards hidden until popped ────────────────────────────────────
-const BALLOON_CONFIG = [
-  { percent: "1%",  reward: 1000,  percentage: 1, color: "#FF6B6B", shade: "#c0392b", light: "#FFB3B3" },
-  { percent: "3%",  reward: 3000,  percentage: 3, color: "#FFA502", shade: "#e67e22", light: "#FFD68A" },
-  { percent: "5%",  reward: 5000,  percentage: 5, color: "#c62828", shade: "#a93226", light: "#ff8a80" },
-  { percent: "10%", reward: 10000, percentage: 10, color: "#ff6a33", shade: "#e03e00", light: "#ffab91" },
+// ─── Colours; the bonus tiers themselves come from DailyHustle (server) ──────
+const COLOURS = [
+  { color: "#FF6B6B", shade: "#c0392b", light: "#FFB3B3" },
+  { color: "#FFA502", shade: "#e67e22", light: "#FFD68A" },
+  { color: "#c62828", shade: "#a93226", light: "#ff8a80" },
+  { color: "#ff6a33", shade: "#e03e00", light: "#ffab91" },
 ];
 
-function rand(a, b) { return a + Math.random() * (b - a); }
+interface BonusTier {
+  amount: number;
+  percentage: number;
+  bonus: number;
+}
 
-function makeBalloons(count = 14) {
+interface BalloonConfig extends BonusTier {
+  percent: string;
+  reward: number;
+  color: string;
+  shade: string;
+  light: string;
+}
+
+interface BalloonItem extends BalloonConfig {
+  id: number;
+  x: number;
+  size: number;
+  speed: number;
+  delay: number;
+  wobble: number;
+}
+
+function rand(a: number, b: number) { return a + Math.random() * (b - a); }
+
+// reward = the earnings target; bonus = what the worker gets when they reach it.
+const toConfig = (tiers: BonusTier[]): BalloonConfig[] =>
+  tiers.map((t, i) => ({
+    ...t,
+    percent: `${t.percentage}%`,
+    reward: t.amount,
+    ...COLOURS[i % COLOURS.length],
+  }));
+
+function makeBalloons(config: BalloonConfig[], count = 14): BalloonItem[] {
+  if (!config.length) return [];
   return Array.from({ length: count }, (_, i) => {
-    const cfg = BALLOON_CONFIG[Math.floor(Math.random() * BALLOON_CONFIG.length)];
+    const cfg = config[Math.floor(Math.random() * config.length)];
     return {
       id: i,
       ...cfg,
@@ -35,39 +68,48 @@ interface BalloonGameProps {
   onClose?: () => void;
 }
 
-export default function BalloonGame({ isDark, onDismiss }: BalloonGameProps) {
+export default function BalloonGame({ onDismiss, onClose }: BalloonGameProps) {
   const navigate = useNavigate();
-  const [balloons] = useState(() => makeBalloons(14));
-  const [popped, setPopped]   = useState(null);   // balloon that was clicked
+  const [balloons, setBalloons] = useState<BalloonItem[]>([]);
+  const [state, setState] = useState<"loading" | "ready" | "full" | "claimed">("loading");
+  const [popped, setPopped] = useState<BalloonItem | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [claiming, setClaiming] = useState(false);
 
-  async function handlePop(balloon, e) {
+  useEffect(() => {
+    getBonusOptions()
+      .then((r) => {
+        const d = (r.data?.data || {}) as { claimed?: boolean; enabled?: boolean; tiers?: BonusTier[] };
+        if (d.claimed) { setState("claimed"); return; }
+        if (!d.enabled || !Array.isArray(d.tiers) || !d.tiers.length) { setState("full"); return; }
+        setBalloons(makeBalloons(toConfig(d.tiers), 14));
+        setState("ready");
+      })
+      .catch(() => setState("full"));
+  }, []);
+
+  async function handlePop(balloon: BalloonItem, e: React.MouseEvent) {
     if (popped || claiming) return;
     e.stopPropagation();
-    
+
     setClaiming(true);
     setPopped(balloon);
-    
+
     try {
-      // Call the claimBonus API with amount and percentage
       await claimBonus(balloon.reward, balloon.percentage);
-      
-      // Show success toast
-      toast.success(`Bonus of ₦${balloon.reward.toLocaleString()} claimed successfully!`);
-      
-      // Tiny delay so the pop animation plays before modal appears
+      toast.success(`Bonus picked: earn ₦${balloon.reward.toLocaleString()} and get ₦${balloon.bonus.toLocaleString()}.`);
       setTimeout(() => setShowModal(true), 420);
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Failed to claim bonus:', error);
-      const errorMsg = error.response?.data?.message || 'Failed to claim bonus. Please try again.';
+      const err = error as { response?: { data?: { message?: string } } };
+      const errorMsg = err.response?.data?.message || 'Failed to claim bonus. Please try again.';
       toast.error(errorMsg);
-      
-      // Reset state on error
       setPopped(null);
       setClaiming(false);
     }
   }
+
+  const handleClose = onDismiss || onClose;
 
   return (
     <>
@@ -389,12 +431,12 @@ export default function BalloonGame({ isDark, onDismiss }: BalloonGameProps) {
       {/* ── Balloons float freely over the dashboard — no background ── */}
       <div className="dh-balloons-layer">
         {/* Close (dismiss) button */}
-        <button className="dh-balloons-close" onClick={onDismiss} title="Close">✕</button>
+        <button className="dh-balloons-close" onClick={handleClose} title="Close">✕</button>
 
         {!popped && (
           <div className="dh-balloon-instruction">
             <span className="icon">👇</span>
-            <span className="text">Pop a balloon to unlock rewards!</span>
+            <span className="text">{state === "loading" ? "Loading bonuses…" : state === "claimed" ? "You've already picked your earning bonus. Keep earning to unlock it!" : state === "full" ? "Earning bonuses are full for this month. Check back next month!" : "Pop a balloon to pick your earning bonus!"}</span>
             <span className="icon">🎁</span>
           </div>
         )}
@@ -476,13 +518,13 @@ export default function BalloonGame({ isDark, onDismiss }: BalloonGameProps) {
               ))}
 
               <div className="dh-modal-congrats">Congratulations! 🎉</div>
-              <div className="dh-modal-amount">₦{popped.reward.toLocaleString()}</div>
+              <div className="dh-modal-amount">₦{popped.bonus.toLocaleString()}</div>
               <div className="dh-modal-divider" />
 
               <p className="dh-modal-body">
                 You unlocked a{" "}
-                <strong>₦{popped.reward.toLocaleString()} reward!</strong><br />
-                Complete tasks up to this amount to claim it directly to your wallet.
+                <strong>₦{popped.bonus.toLocaleString()} bonus</strong> ({popped.percent} of ₦{popped.reward.toLocaleString()}).<br />
+                Earn ₦{popped.reward.toLocaleString()} from approved tasks and it&apos;s paid into your wallet automatically.
               </p>
 
               <div className="dh-buttons-row">

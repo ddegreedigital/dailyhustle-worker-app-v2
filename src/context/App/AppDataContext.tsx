@@ -14,6 +14,7 @@ import api, { setSessionExpiryHandler } from "../../services/api";
 import { clearLocalDrafts, keepDraftsThrough } from "../../utils/drafts";
 import { setFetchSessionExpiryHandler } from "../../services/fetchInterceptor";
 import { AppDataContext } from "../../hooks/AppDataContext";
+import { clearLocalDrafts, keepDraftsThrough, setDraftAccountId } from "../../utils/drafts";
 import type { ApiErrorShape, NotificationPayload, NotificationType, TaskItem, TaskProof, UserData } from "../../types";
 
 const safeParse = <T,>(key: string, fallback: T): T => {
@@ -67,8 +68,9 @@ export default function AppDataProvider({ children }: { children: ReactNode }) {
   const handleSessionExpiry = useCallback(() => {
     console.log('Session expired - logging out user');
     
-    // Clear auth data only (preserve drafts, theme, dismissal flags, and task referral links)
-    keepDraftsThrough(clearAuthStorage);
+    // Clear auth data only (preserve theme, dismissal flags, task referral links, and account-scoped drafts)
+    keepDraftsThrough(() => clearAuthStorage());
+    setDraftAccountId(null);
     
     // Reset app state
     setUserLoggedIn(false);
@@ -100,7 +102,9 @@ export default function AppDataProvider({ children }: { children: ReactNode }) {
   }, [tasks]);
   useEffect(() => {
     localStorage.setItem("dh_user", JSON.stringify(userData));
-  }, [userData]);
+    const uid = (userData as { _id?: string; id?: string })?._id || (userData as { id?: string })?.id || null;
+    setDraftAccountId(userLoggedIn ? uid : null);
+  }, [userData, userLoggedIn]);
 
   useEffect(() => {
     if (!userLoggedIn) return;
@@ -259,6 +263,8 @@ export default function AppDataProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     await api.post("/auths/users/logout").catch(() => {});
+    clearLocalDrafts();
+    setDraftAccountId(null);
     clearAuthStorage();
     clearLocalDrafts();
     setUserLoggedIn(false);

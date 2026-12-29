@@ -1,7 +1,26 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { getNotifications } from "../../services/services";
 import { ListTools } from "../../components/common/ListTools";
 import { useList } from "../../utils/listView";
+
+interface NotificationItem {
+  id: string;
+  title?: string;
+  message?: string;
+  date?: string;
+  timestamp: string;
+  read: boolean;
+}
+
+interface RawNotification {
+  _id: string;
+  title?: string;
+  description?: string;
+  date?: string;
+  createdAt?: string;
+  is_read?: boolean;
+  read?: boolean;
+}
 
 const relTime = (d?: string) => {
   if (!d) return "";
@@ -16,22 +35,22 @@ const relTime = (d?: string) => {
 };
 
 export default function Notifications() {
-  const [notifications, setNotifications] = useState<any[]>([]);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchNotifications = async () => {
       try {
         const response = await getNotifications();
-        const data = response.data?.data?.data || [];
+        const data = (response.data?.data?.data || []) as RawNotification[];
         setNotifications(
-          data.map((n: any) => ({
+          data.map((n) => ({
             id: n._id,
             title: n.title,
             message: n.description,
-            date: n.date,
-            timestamp: relTime(n.date),
-            read: Boolean(n.is_read ?? true),
+            date: n.date || n.createdAt,
+            timestamp: relTime(n.date || n.createdAt),
+            read: n.is_read !== false && n.read !== false,
           }))
         );
       } catch (error) {

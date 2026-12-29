@@ -6,7 +6,7 @@ import {
   getRollingJacket,
   getPayoutOptions,
 } from "../../services/services";
-import { WithdrawSheet, CashoutSheet, HeldWithdrawals } from "./PayoutPanel";
+import { WithdrawSheet, CashoutSheet, HeldWithdrawals, HeldEarnings } from "./PayoutPanel";
 
 function txStatusBadge(status?: string) {
   const s = String(status || "success").toLowerCase();
@@ -111,6 +111,7 @@ export default function Wallet() {
         </button>
       </div>
 
+      <HeldEarnings />
       <HeldWithdrawals
         transactions={transactions}
         onChanged={afterPayout}

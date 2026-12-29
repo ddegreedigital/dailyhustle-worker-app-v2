@@ -307,7 +307,7 @@ export default function ModalTask({ task, show, onClose, isAvailableTask = false
         </div>
         <div className="mb-2">
           <span>
-            <b>Review Type:</b> {reviewLabel(task) || 'N/A'}
+            <b>Review type:</b> {reviewLabel(task) || 'N/A'}
           </span>
           <span className="ms-3">
             <b>Approval:</b> {task.approval?.mode || 'Self'}

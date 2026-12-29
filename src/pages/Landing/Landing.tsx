@@ -27,7 +27,7 @@ const Landing = () => {
           background: var(--bg);
           color: var(--text);
           min-height: 100vh;
-          font-family: "Inter", system-ui, sans-serif;
+          font-family: "Poppins", system-ui, sans-serif;
           padding: 2rem 1rem;
         }
 

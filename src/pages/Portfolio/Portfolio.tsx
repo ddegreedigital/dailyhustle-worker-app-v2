@@ -1,18 +1,15 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../../services/api";
 import { ListTools } from "../../components/common/ListTools";
 import { useList } from "../../utils/listView";
-
-const BADGE: Record<string, string> = {
-  "Top creative": "5 or more entries chosen",
-  "Chosen creative": "At least one entry chosen",
-  "Rising talent": "Shortlisted 3 or more times",
-};
+import { ListTools } from "../../components/common/ListTools";
+import { useList } from "../../utils/listView";
+import type { ApiErrorShape } from "../../types";
 
 interface PortfolioItem {
   id: string;
-  type?: string;
+  type: string;
   keep?: string;
   title?: string;
   chosen?: boolean;
@@ -20,15 +17,13 @@ interface PortfolioItem {
   preview?: string;
   mime?: string;
   task_id?: string;
-  [key: string]: unknown;
 }
 
 interface PortfolioStats {
-  entries?: number;
-  shortlisted?: number;
-  chosen?: number;
+  entries: number;
+  shortlisted: number;
+  chosen: number;
   badge?: string;
-  [key: string]: unknown;
 }
 
 interface PortfolioData {
@@ -36,17 +31,29 @@ interface PortfolioData {
   items: PortfolioItem[];
 }
 
+const BADGE: Record<string, string> = {
+  "Top creative": "5 or more entries chosen",
+  "Chosen creative": "At least one entry chosen",
+  "Rising talent": "Shortlisted 3 or more times",
+};
+
 export default function Portfolio() {
   const [data, setData] = useState<PortfolioData | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
     api
-      .get("/tasks/creative/portfolio/me")
-      .then((r) => setData(r.data?.data))
-      .catch((e) =>
-        setError(e?.response?.data?.message || "Couldn't load your portfolio.")
-      );
+      .get<{ data?: { stats?: PortfolioStats; items?: PortfolioItem[] } }>(
+        "/tasks/creative/portfolio/me"
+      )
+      .then((r) => {
+        const d = r.data?.data && typeof r.data.data === "object" ? r.data.data : {};
+        setData({ stats: d.stats, items: Array.isArray(d.items) ? d.items : [] });
+      })
+      .catch((e: unknown) => {
+        const err = e as ApiErrorShape;
+        setError(err?.response?.data?.message || "Couldn't load your portfolio.");
+      });
   }, []);
 
   const s = data?.stats;

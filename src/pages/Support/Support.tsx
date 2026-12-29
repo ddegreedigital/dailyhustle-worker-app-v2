@@ -1,12 +1,18 @@
 import React, { useState } from "react";
 import { useAppData } from "../../hooks/AppDataContext";
 import { toast } from "react-toastify";
+import { useNavigate } from "react-router-dom";
+import { ask } from "../../utils/dialog";
+import api from "../../services/api";
+import type { ApiErrorShape } from "../../types";
 
 const WHATSAPP_NUMBER = "2347035802057";
 const SUPPORT_EMAIL = "support@dailyhustle.com";
 
 export default function Support() {
   const { userData, recordTaskHistory } = useAppData();
+  const navigate = useNavigate();
+  const [sending, setSending] = useState(false);
 
   const [ticketSubject, setTicketSubject] = useState("");
   const [ticketMessage, setTicketMessage] = useState("");
@@ -32,8 +38,36 @@ export default function Support() {
     },
   ];
 
-  const openEmailSupport = (e: React.FormEvent) => {
+  const sendToAppInbox = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!ticketSubject.trim() || !ticketMessage.trim()) {
+      toast.error("Please fill subject & message.");
+      return;
+    }
+    if (ticketSubject.trim().length < 3) {
+      toast.error("Make the subject a little longer.");
+      return;
+    }
+    setSending(true);
+    try {
+      const r = await api.post<{ data?: { _id?: string } }>("/users/me/messages", {
+        subject: ticketSubject.trim().slice(0, 120),
+        text: ticketMessage.trim().slice(0, 2000),
+      });
+      recordTaskHistory("support", "message_sent", `Support message: ${ticketSubject.trim()}`);
+      setTicketSubject("");
+      setTicketMessage("");
+      toast.success("Sent. The team usually replies within 2 hours on working days; the reply will be under Messages.");
+      navigate("/dashboard/messages", { state: { open: r.data?.data?._id } });
+    } catch (err: unknown) {
+      const apiErr = err as ApiErrorShape;
+      toast.error(apiErr?.response?.data?.message || "Couldn't send your message. Try again, or use email or WhatsApp.");
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const openEmailSupport = () => {
     if (!ticketSubject.trim() || !ticketMessage.trim()) {
       toast.error("Please fill subject & message.");
       return;
@@ -124,13 +158,13 @@ export default function Support() {
         ))}
       </div>
 
-      {/* Direct message draft handoff (opens email or WhatsApp; no local-only fake ticket queue) */}
+      {/* Direct message form (DailyHustle inbox, email, or WhatsApp) */}
       <div className="dh-card">
         <h2>Send a support message</h2>
         <p className="dh-sm dh-mute" style={{ margin: "0 0 12px" }}>
-          In-app support tickets are not used yet — your message opens in your email app or WhatsApp so our team receives it directly.
+          Send to DailyHustle puts your message in the DailyHustle inbox (reply appears under Messages). Or open it in your email app or WhatsApp.
         </p>
-        <form onSubmit={openEmailSupport} style={{ maxWidth: 640 }}>
+        <form onSubmit={sendToAppInbox} style={{ maxWidth: 640 }}>
           <div className="dh-field">
             <label htmlFor="support-subject">Subject</label>
             <input
@@ -156,7 +190,10 @@ export default function Support() {
             />
           </div>
           <div className="dh-row">
-            <button type="submit" className="dh-btn p">
+            <button type="submit" className="dh-btn p" disabled={sending}>
+              {sending ? "Sending…" : "Send to DailyHustle"}
+            </button>
+            <button type="button" className="dh-btn" onClick={openEmailSupport}>
               Send via Email
             </button>
             <button type="button" className="dh-btn ok" onClick={openWhatsAppSupport}>

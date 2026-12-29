@@ -4,6 +4,7 @@
  * on phones (Apple HIG / Material), 16px form text on phones (stops iOS zoom),
  * body line height 1.5, nothing under 12px. */
 :root {
+  color-scheme: light;
   /* Brand red: #C62828 passes 4.5:1 for white text on red and red text on white. */
   --dh-red: #c62828;
   --dh-red-hover: #b71c1c;
@@ -188,3 +189,224 @@ body.dh-noscroll { overflow: hidden; }
   .dh-dialog-foot > .btn { flex: 1 1 0; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+/* ===================== Worker Dark Mode Overrides ===================== */
+body.dark,
+body.dh-dark,
+[data-theme="dark"],
+.dark-mode,
+[data-bs-theme="dark"] {
+  color-scheme: dark;
+  --dh-ink: #f1f3f5;
+  --dh-muted: #adb5bd;
+  --dh-line: #33383e;
+  --bs-secondary-color: #adb5bd;
+}
+
+body.dark .text-muted,
+body.dh-dark .text-muted,
+[data-theme="dark"] .text-muted,
+.dark-mode .text-muted,
+[data-bs-theme="dark"] .text-muted,
+body.dark .text-secondary,
+body.dh-dark .text-secondary,
+[data-theme="dark"] .text-secondary,
+.dark-mode .text-secondary,
+[data-bs-theme="dark"] .text-secondary,
+body.dark .text-body-secondary,
+body.dh-dark .text-body-secondary,
+[data-theme="dark"] .text-body-secondary,
+.dark-mode .text-body-secondary,
+[data-bs-theme="dark"] .text-body-secondary {
+  color: #adb5bd !important;
+}
+
+body.dark .card,
+body.dh-dark .card,
+[data-theme="dark"] .card,
+.dark-mode .card,
+[data-bs-theme="dark"] .card {
+  background-color: #1c1f24;
+  border-color: #33383e;
+  color: #f1f3f5;
+}
+
+body.dark .card-header,
+body.dh-dark .card-header,
+[data-theme="dark"] .card-header,
+.dark-mode .card-header,
+[data-bs-theme="dark"] .card-header,
+body.dark .card-footer,
+body.dh-dark .card-footer,
+[data-theme="dark"] .card-footer,
+.dark-mode .card-footer,
+[data-bs-theme="dark"] .card-footer {
+  border-color: #33383e;
+  color: #f1f3f5;
+}
+
+body.dark .modal-content,
+body.dh-dark .modal-content,
+[data-theme="dark"] .modal-content,
+.dark-mode .modal-content,
+[data-bs-theme="dark"] .modal-content {
+  background-color: #1c1f24;
+  color: #f1f3f5;
+  border: 1px solid #33383e;
+}
+
+body.dark .modal-header,
+body.dh-dark .modal-header,
+[data-theme="dark"] .modal-header,
+.dark-mode .modal-header,
+[data-bs-theme="dark"] .modal-header,
+body.dark .modal-footer,
+body.dh-dark .modal-footer,
+[data-theme="dark"] .modal-footer,
+.dark-mode .modal-footer,
+[data-bs-theme="dark"] .modal-footer {
+  border-color: #33383e;
+  background-color: #1c1f24;
+}
+
+body.dark .dh-dialog,
+body.dh-dark .dh-dialog,
+[data-theme="dark"] .dh-dialog,
+.dark-mode .dh-dialog,
+[data-bs-theme="dark"] .dh-dialog {
+  background: #1c1f24;
+  color: #f1f3f5;
+  border: 1px solid #33383e;
+}
+
+body.dark .dh-dialog-body,
+body.dh-dark .dh-dialog-body,
+[data-theme="dark"] .dh-dialog-body,
+.dark-mode .dh-dialog-body,
+[data-bs-theme="dark"] .dh-dialog-body {
+  color: #cfd4da;
+}
+
+body.dark .dh-dialog-x:hover,
+body.dh-dark .dh-dialog-x:hover,
+[data-theme="dark"] .dh-dialog-x:hover,
+.dark-mode .dh-dialog-x:hover,
+[data-bs-theme="dark"] .dh-dialog-x:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+body.dark .dropdown-menu,
+body.dh-dark .dropdown-menu,
+[data-theme="dark"] .dropdown-menu,
+.dark-mode .dropdown-menu,
+[data-bs-theme="dark"] .dropdown-menu {
+  background-color: #1c1f24;
+  border-color: #33383e;
+  color: #f1f3f5;
+}
+
+body.dark .dropdown-item,
+body.dh-dark .dropdown-item,
+[data-theme="dark"] .dropdown-item,
+.dark-mode .dropdown-item,
+[data-bs-theme="dark"] .dropdown-item {
+  color: #f1f3f5;
+}
+
+body.dark .dropdown-item:hover,
+body.dh-dark .dropdown-item:hover,
+[data-theme="dark"] .dropdown-item:hover,
+.dark-mode .dropdown-item:hover,
+[data-bs-theme="dark"] .dropdown-item:hover {
+  background-color: #2a2f36;
+  color: #fff;
+}
+
+body.dark .table,
+body.dh-dark .table,
+[data-theme="dark"] .table,
+.dark-mode .table,
+[data-bs-theme="dark"] .table {
+  color: #f1f3f5;
+  --bs-table-color: #f1f3f5;
+  --bs-table-border-color: #33383e;
+}
+
+body.dark .table thead th,
+body.dh-dark .table thead th,
+[data-theme="dark"] .table thead th,
+.dark-mode .table thead th,
+[data-bs-theme="dark"] .table thead th {
+  color: #adb5bd;
+  border-color: #33383e;
+}
+
+body.dark .form-control,
+body.dh-dark .form-control,
+[data-theme="dark"] .form-control,
+.dark-mode .form-control,
+[data-bs-theme="dark"] .form-control,
+body.dark .form-select,
+body.dh-dark .form-select,
+[data-theme="dark"] .form-select,
+.dark-mode .form-select,
+[data-bs-theme="dark"] .form-select,
+body.dark .input-group-text,
+body.dh-dark .input-group-text,
+[data-theme="dark"] .input-group-text,
+.dark-mode .input-group-text,
+[data-bs-theme="dark"] .input-group-text {
+  background-color: #23272e;
+  border-color: #40464f;
+  color: #f1f3f5;
+}
+
+body.dark .form-control::placeholder,
+body.dh-dark .form-control::placeholder,
+[data-theme="dark"] .form-control::placeholder,
+.dark-mode .form-control::placeholder,
+[data-bs-theme="dark"] .form-control::placeholder {
+  color: #8f98a3;
+}
+
+body.dark .btn-outline-secondary,
+body.dh-dark .btn-outline-secondary,
+[data-theme="dark"] .btn-outline-secondary,
+.dark-mode .btn-outline-secondary,
+[data-bs-theme="dark"] .btn-outline-secondary {
+  --bs-btn-color: #dee2e6;
+  --bs-btn-border-color: #565e68;
+  --bs-btn-hover-bg: #3b424c;
+  --bs-btn-hover-border-color: #565e68;
+  --bs-btn-hover-color: #fff;
+}
+
+body.dark .dh-resume-banner,
+body.dh-dark .dh-resume-banner,
+[data-theme="dark"] .dh-resume-banner,
+.dark-mode .dh-resume-banner,
+[data-bs-theme="dark"] .dh-resume-banner {
+  background: #3a2b17 !important;
+  border-color: #8a6427 !important;
+  color: #ffe2b3 !important;
+}
+
+body.dark .dh-resume-prompt,
+body.dh-dark .dh-resume-prompt,
+[data-theme="dark"] .dh-resume-prompt,
+.dark-mode .dh-resume-prompt,
+[data-bs-theme="dark"] .dh-resume-prompt {
+  background: #3a2b17 !important;
+  border-color: #8a6427 !important;
+  color: #ffe2b3 !important;
+}
+
+@media (max-width: 576px) {
+  body.dark .modal-footer,
+  body.dh-dark .modal-footer,
+  [data-theme="dark"] .modal-footer,
+  .dark-mode .modal-footer,
+  [data-bs-theme="dark"] .modal-footer {
+    background: #1c1f24;
+  }
+}

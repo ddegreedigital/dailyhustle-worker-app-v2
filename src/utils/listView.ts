@@ -1,5 +1,12 @@
+/**
+ * List pages: search, filters, date range, sort and a Table / Grid switch.
+ * The chosen view is remembered per page on this device; search and filters
+ * are kept for the visit, so coming Back returns to the same filtered list.
+ */
 import { useEffect, useMemo, useState } from "react";
 import { searchList } from "./search";
+
+export type ViewMode = "table" | "grid";
 
 export const DATE_PRESETS: Array<[string, string]> = [
   ["", "Any time"],
@@ -10,7 +17,11 @@ export const DATE_PRESETS: Array<[string, string]> = [
   ["year", "This year"],
 ];
 
-export function inDateRange(value: any, preset: string, now = new Date()): boolean {
+export function inDateRange(
+  value: string | number | Date | null | undefined,
+  preset: string,
+  now: Date = new Date()
+): boolean {
   if (!preset) return true;
   const t = value ? new Date(value) : null;
   if (!t || Number.isNaN(t.getTime())) return false;
@@ -23,82 +34,149 @@ export function inDateRange(value: any, preset: string, now = new Date()): boole
   return true;
 }
 
-const read = (store: Storage, k: string, d: any) => {
+function read<T>(store: Storage, k: string, d: T): T {
   try {
-    const v = JSON.parse(store.getItem(k) || "null");
+    const raw = store.getItem(k);
+    if (raw === null) return d;
+    const v = JSON.parse(raw) as T | null;
     return v === null ? d : v;
   } catch {
     return d;
   }
-};
-const write = (store: Storage, k: string, v: any) => {
-  try {
-    store.setItem(k, JSON.stringify(v));
-  } catch { /* storage blocked */ }
-};
-const pretty = (v: any) => String(v).replace(/[_-]+/g, " ").replace(/^\w/, (c) => c.toUpperCase());
-const phone = () => typeof window !== "undefined" && window.innerWidth < 768;
-
-export interface ListFilterDef<T = any> {
-  key: string;
-  label: string;
-  kind?: string;
-  all?: string;
-  options?: Array<string | [string, string]>;
-  get: (row: T) => any;
-  match?: (row: T, want: string) => boolean;
 }
 
-export interface ListSortDef<T = any> {
+function write(store: Storage, k: string, v: unknown): void {
+  try {
+    store.setItem(k, JSON.stringify(v));
+  } catch {
+    /* storage blocked */
+  }
+}
+
+const pretty = (v: unknown): string =>
+  String(v)
+    .replace(/[_-]+/g, " ")
+    .replace(/^\w/, (c) => c.toUpperCase());
+
+const phone = (): boolean => typeof window !== "undefined" && window.innerWidth < 768;
+
+/** The remembered Table / Grid choice for one page (cards by default on phones). */
+export function useViewMode(page: string, defaultView?: ViewMode): [ViewMode, (v: ViewMode) => void] {
+  const [view, setViewState] = useState<ViewMode>(() =>
+    read<ViewMode>(localStorage, `dh-view:${page}`, defaultView || (phone() ? "grid" : "table"))
+  );
+  const setView = (v: ViewMode) => {
+    setViewState(v);
+    write(localStorage, `dh-view:${page}`, v);
+  };
+  return [view, setView];
+}
+
+export interface ListFilterDef<T> {
+  key: string;
+  label: string;
+  kind?: "date";
+  all?: string;
+  options?: Array<[string, string] | string>;
+  get: (row: T) => unknown;
+  match?: (row: T, value: string) => boolean;
+}
+
+export interface ResolvedListFilterDef<T> extends Omit<ListFilterDef<T>, "options"> {
+  options: Array<[string, string]>;
+}
+
+export interface ListSortDef<T> {
   key: string;
   label: string;
   cmp: (a: T, b: T) => number;
 }
 
-export interface UseListOptions<T = any> {
+export interface UseListOptions<T> {
   filters?: ListFilterDef<T>[];
   sorts?: ListSortDef<T>[];
   views?: boolean;
-  defaultView?: "table" | "grid";
+  defaultView?: ViewMode;
   search?: boolean;
   pageOnly?: boolean;
 }
 
-export function useList<T = any>(
+export interface ListState<T> {
+  pageOnly: boolean;
+  page: string;
+  q: string;
+  setQ: (q: string) => void;
+  f: Record<string, string>;
+  setF: (key: string, val: string) => void;
+  sort: string;
+  setSort: (sort: string) => void;
+  sorts: ListSortDef<T>[];
+  view: ViewMode;
+  setView: (v: ViewMode) => void;
+  views: boolean;
+  defs: ResolvedListFilterDef<T>[];
+  shown: T[];
+  total: number;
+  active: boolean;
+  clear: () => void;
+  search: boolean;
+}
+
+interface SavedListState {
+  q?: string;
+  f?: Record<string, string>;
+  sort?: string;
+}
+
+export function useList<T>(
   page: string,
-  rows: T[],
-  { filters = [], sorts = [], views = false, defaultView, search = true, pageOnly = false }: UseListOptions<T> = {},
-) {
+  rows: T[] | null | undefined,
+  {
+    filters = [],
+    sorts = [],
+    views = false,
+    defaultView,
+    search = true,
+    pageOnly = false,
+  }: UseListOptions<T> = {}
+): ListState<T> {
   const sk = `dh-list:${page}`;
-  const saved = typeof sessionStorage !== "undefined" ? read(sessionStorage, sk, {}) : {};
+  const saved = typeof sessionStorage !== "undefined" ? read<SavedListState>(sessionStorage, sk, {}) : {};
   const [q, setQ] = useState<string>(saved.q || "");
   const [f, setFState] = useState<Record<string, string>>(saved.f || {});
   const [sort, setSort] = useState<string>(
-    saved.sort && sorts.some((s) => s.key === saved.sort) ? saved.sort : (sorts[0] && sorts[0].key) || "",
+    saved.sort && sorts.some((s) => s.key === saved.sort) ? saved.sort : (sorts[0] && sorts[0].key) || ""
   );
-  const [view, setViewState] = useState<"table" | "grid">(() =>
-    views ? read(localStorage, `dh-view:${page}`, defaultView || (phone() ? "grid" : "table")) : "table",
+  const [view, setViewState] = useState<ViewMode>(() =>
+    views ? read<ViewMode>(localStorage, `dh-view:${page}`, defaultView || (phone() ? "grid" : "table")) : "table"
   );
+
   useEffect(() => {
     write(sessionStorage, sk, { q, f, sort });
   }, [sk, q, f, sort]);
-  const setView = (v: "table" | "grid") => {
+
+  const setView = (v: ViewMode) => {
     setViewState(v);
     write(localStorage, `dh-view:${page}`, v);
   };
   const setF = (key: string, val: string) => setFState((p) => ({ ...p, [key]: val }));
   const list = Array.isArray(rows) ? rows : [];
 
-  const defs = useMemo(
+  const defs = useMemo<ResolvedListFilterDef<T>[]>(
     () =>
       filters.map((d) => {
-        if (d.kind === "date") return { ...d, options: (d.options as Array<[string, string]>) || DATE_PRESETS };
+        if (d.kind === "date") {
+          const opts: Array<[string, string]> = d.options
+            ? d.options.map((o) => (Array.isArray(o) ? o : [o, pretty(o)]))
+            : DATE_PRESETS;
+          return { ...d, options: opts };
+        }
         if (d.options) {
           return {
             ...d,
             options: [
-              ["", d.all || "All"] as [string, string],
-              ...d.options.map((o) => (Array.isArray(o) ? o : [o, pretty(o)] as [string, string])),
+              ["", d.all || "All"],
+              ...d.options.map((o): [string, string] => (Array.isArray(o) ? o : [o, pretty(o)])),
             ],
           };
         }
@@ -112,22 +190,25 @@ export function useList<T = any>(
         return {
           ...d,
           options: [
-            ["", d.all || "All"] as [string, string],
-            ...[...seen.keys()].sort((a, b) => a.localeCompare(b)).map((x) => [x, pretty(x)] as [string, string]),
+            ["", d.all || "All"],
+            ...Array.from(seen.keys())
+              .sort((a, b) => a.localeCompare(b))
+              .map((x): [string, string] => [x, pretty(x)]),
           ],
         };
       }),
-    [filters, list], // eslint-disable-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [filters, list]
   );
 
-  const shown = useMemo(() => {
-    let out = search ? (searchList(list as any, q) as T[]) : list.slice();
+  const shown = useMemo<T[]>(() => {
+    let out = search ? searchList(list, q) : list.slice();
     defs.forEach((d) => {
       const want = f[d.key];
       if (!want) return;
       out = out.filter((r) => {
         const v = d.get(r);
-        if (d.kind === "date") return inDateRange(v, want);
+        if (d.kind === "date") return inDateRange(v as string | number | Date | null | undefined, want);
         if (d.match) return d.match(r, want);
         return Array.isArray(v) ? v.map(String).includes(want) : String(v) === want;
       });
@@ -135,12 +216,32 @@ export function useList<T = any>(
     const s = sorts.find((x) => x.key === sort);
     if (s) out = out.slice().sort(s.cmp);
     return out;
-  }, [list, q, f, sort, defs]); // eslint-disable-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [list, q, f, sort, defs]);
 
-  const active = Boolean(q) || defs.some((d) => f[d.key]);
+  const active = Boolean(q) || defs.some((d) => Boolean(f[d.key]));
   const clear = () => {
     setQ("");
     setFState({});
   };
-  return { pageOnly, page, q, setQ, f, setF, sort, setSort, sorts, view, setView, views, defs, shown, total: list.length, active, clear, search };
+  return {
+    pageOnly,
+    page,
+    q,
+    setQ,
+    f,
+    setF,
+    sort,
+    setSort,
+    sorts,
+    view,
+    setView,
+    views,
+    defs,
+    shown,
+    total: list.length,
+    active,
+    clear,
+    search,
+  };
 }

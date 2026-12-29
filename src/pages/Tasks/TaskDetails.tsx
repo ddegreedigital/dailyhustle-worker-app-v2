@@ -21,6 +21,7 @@ export default function TaskDetails() {
   const { userData, showNotification } = useAppData();
   const [task, setTask] = useState<any>(null);
   const [proofFiles, setProofFiles] = useState<File[]>([]);
+  const [linkFiles, setLinkFiles] = useState<Array<{ file: File; url: string } | undefined>>([]);
   const [proofValues, setProofValues] = useState<Record<string, any>>({});
   const [previewURLs, setPreviewURLs] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -28,7 +29,9 @@ export default function TaskDetails() {
   const [loading, setLoading] = useState(true);
   const [confirmChecked, setConfirmChecked] = useState(false);
   const [reviewText, setReviewText] = useState("");
+  const [reviewTextNote, setReviewTextNote] = useState("");
   const [hasStarted, setHasStarted] = useState(false);
+  const [startingBiz, setStartingBiz] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Bank App Download extra fields
@@ -44,7 +47,27 @@ export default function TaskDetails() {
   const isSpecialTask = task?.category?.trim().toLowerCase().includes("special");
   const entriesMode = isSpecialTask && !isBank;
   const isPolitical = task?.category === "Political Campaign";
-  const [startingBiz, setStartingBiz] = useState(false);
+  const taskLinks: Array<{ url: string; label?: string }> =
+    Array.isArray(task?.links) && task.links.length > 1 ? task.links : [];
+  const multiLink = taskLinks.length > 1;
+  const linksReady = !multiLink || taskLinks.every((_, i) => Boolean(linkFiles[i]));
+  const pickLinkFile = (i: number, file: File | undefined) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      showNotification?.("Only image files are allowed", "error");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showNotification?.("That file is over the 5MB limit", "error");
+      return;
+    }
+    setLinkFiles((prev) => {
+      const next = [...prev];
+      if (next[i]?.url) URL.revokeObjectURL(next[i]!.url);
+      next[i] = { file, url: URL.createObjectURL(file) };
+      return next;
+    });
+  };
 
   const startBusiness = async () => {
     setStartingBiz(true);
@@ -170,16 +193,20 @@ export default function TaskDetails() {
           );
           const data = await res.json();
           setReviewText(stripNumbering(data?.data?.closed_review_option || ""));
-        } catch (error) {
+          setReviewTextNote(res.ok ? "" : data?.message || "Your review text isn't available right now.");
           console.error("Failed to fetch review text", error);
+          setReviewTextNote("Couldn't load your review text. Check your connection and refresh.");
         }
       };
       fetchReviewText();
     }
-  }, [task, taskId]);
+    // Fetch again once the worker starts: the text is then fixed to them.
+  }, [task, taskId, hasStarted]);
 
   const handleStartJob = () => {
-    if (task.task_site) {
+    if (multiLink) {
+      // Several links: the worker opens each from the list below.
+    } else if (task.task_site) {
       window.open(task.task_site, "_blank");
     }
     if (!hasStarted) {
@@ -220,7 +247,11 @@ export default function TaskDetails() {
 
   const handleSubmitProof = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (proofFiles.length === 0 && needsShot) {
+    if (multiLink && !linksReady) {
+      showNotification?.(`Add one screenshot for each of the ${taskLinks.length} links`, "error");
+      return;
+    }
+    if (!multiLink && proofFiles.length === 0 && needsShot) {
       showNotification?.("Please upload at least one proof image", "error");
       return;
     }
@@ -242,10 +273,17 @@ export default function TaskDetails() {
 
     setIsSubmitting(true);
     try {
-      const uploadResults = await Promise.all(proofFiles.map((f) => uploadFile(f)));
-      const srcs = uploadResults
-        .map((r) => r.data?.data?.[0]?.src)
-        .filter(Boolean);
+      let linkShots: string[] | null = null;
+      if (multiLink) {
+        const ups = await Promise.all(taskLinks.map((_, i) => uploadFile(linkFiles[i]!.file)));
+        linkShots = ups.map((r) => r.data?.data?.[0]?.src as string);
+        if (linkShots.some((x) => !x)) throw new Error("A screenshot didn't upload. Please try again.");
+      }
+      const uploadResults = multiLink ? [] : await Promise.all(proofFiles.map((f) => uploadFile(f)));
+      const srcs =
+        multiLink && linkShots
+          ? [linkShots[0]]
+          : uploadResults.map((r) => r.data?.data?.[0]?.src).filter(Boolean);
       if (!srcs.length && needsShot)
         throw new Error("Upload failed — no URLs returned");
 
@@ -282,7 +320,7 @@ export default function TaskDetails() {
           ),
         };
       }
-      const payload: Record<string, unknown> = { task_id: task._id, src };
+      const payload: Record<string, unknown> = { task_id: task._id, src, ...(linkShots && { link_proofs: linkShots }) };
       if (isSpecialTask) {
         const referrer =
           searchParams.get("ref") || localStorage.getItem(`dh_task_ref_${taskId}`);
@@ -307,6 +345,7 @@ export default function TaskDetails() {
       const result = await response.json();
 
       if (response.ok) {
+        await proofDraft.clear();
         if (isBank) {
           showNotification?.(
             "Entry sent. It's paid once the bank confirms the account. You can add your next customer now.",
@@ -1280,7 +1319,7 @@ export default function TaskDetails() {
                 onClick={handleSubmitProof}
                 disabled={
                   isSubmitting ||
-                  (needsShot && proofFiles.length === 0) ||
+                  (multiLink ? !linksReady : (needsShot && proofFiles.length === 0)) ||
                   !confirmChecked ||
                   (isAppDownload &&
                     (!accountName.trim() ||

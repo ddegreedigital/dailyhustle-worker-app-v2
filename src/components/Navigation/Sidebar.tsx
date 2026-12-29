@@ -4,6 +4,7 @@ import { useTheme } from "../../hooks/useThemeContext";
 import { useAppData } from "../../hooks/AppDataContext";
 import { getUnreadCount } from "../../services/services";
 import logo from "../../assets/logo.png";
+import { startTour } from "../tour/TourGuide";
 
 function NotificationBadge() {
   const [unreadCount, setUnreadCount] = useState(0);
@@ -72,6 +73,7 @@ export default function Sidebar() {
       { name: "My stats", path: "/dashboard/stats", icon: "bi-bar-chart-line" }, { name: "My portfolio", path: "/dashboard/portfolio", icon: "bi-collection-play" },
       { name: "Notifications", path: "/dashboard/notifications", icon: "bi-bell-fill" },
       { name: "Referrals", path: "/dashboard/referrals", icon: "bi-people-fill" },
+      { name: "Messages", path: "/dashboard/messages", icon: "bi-chat-dots" },
       { name: "Support", path: "/dashboard/support", icon: "bi-headset" },
       { name: "Settings", path: "/dashboard/settings", icon: "bi-gear-fill" },
     ],
@@ -166,6 +168,22 @@ export default function Sidebar() {
             </NavLink>
           );
         })}
+        <button
+          type="button"
+          className="nav-link-item tg-nav-btn"
+          onClick={startTour}
+          style={{
+            color: isDark ? "#f8f9fa" : "#212529",
+            borderRadius: "10px",
+            padding: "8px 10px",
+            marginBottom: "4px",
+            display: "flex",
+            alignItems: "center",
+          }}
+        >
+          <i className="bi bi-signpost-split" aria-hidden="true" />
+          {!collapsed && <span className="ms-2">Tour guide</span>}
+        </button>
       </nav>
 
       {/* Theme Toggle Container - Admin Style */}

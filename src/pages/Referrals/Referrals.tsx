@@ -41,6 +41,7 @@ export default function Referrals() {
   const { userData, addNotification, recordTaskHistory } = useAppData();
 
   const [copied, setCopied] = useState(false);
+  const [view, setView] = useViewMode("worker.referrals");
   const [copying, setCopying] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [referralData, setReferralData] = useState<{
@@ -68,7 +69,23 @@ export default function Referrals() {
   const { username = userInfo.username || "User" } = (userData || {}) as Record<string, any>;
 
   const itemsPerPage = 10;
-  const { data: referralHistory = [], metadata = {} } = referralData;
+  const { data: referralPage = [], metadata = {} } = referralData;
+  const referralHistory = referralPage
+    .filter(
+      (r) =>
+        inDateRange(r.date, refDate) &&
+        (!refEarned ||
+          (refEarned === "yes"
+            ? Number(r.earnings?.amount || 0) > 0
+            : !Number(r.earnings?.amount || 0)))
+    )
+    .sort(
+      refSort === "earn"
+        ? (a, b) => Number(b.earnings?.amount || 0) - Number(a.earnings?.amount || 0)
+        : refSort === "old"
+          ? (a, b) => new Date(a.date || 0).getTime() - new Date(b.date || 0).getTime()
+          : (a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime()
+    );
   const totalPages = metadata.pages || 1;
   const currentReferrals = stats.total_referrals;
   const goalProgress =

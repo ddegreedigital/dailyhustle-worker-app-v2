@@ -1,3 +1,11 @@
+/**
+ * DailyHustle dialogs: ask (yes / no), askText (a short answer) and tell
+ * (a message), in place of the browser's confirm, prompt and alert. They
+ * look like the app, read the question as the title and the rest as the
+ * explanation, name the action on the button ("Remove", "Approve"), keep
+ * the keyboard inside the dialog, close with Esc or the X (as "no"), return
+ * focus to where it was, and become bottom sheets on phones.
+ */
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 
@@ -14,6 +22,8 @@ export interface DialogOptions {
   required?: boolean;
 }
 
+type DialogKind = "ask" | "text" | "tell";
+
 const DANGER = /^(delete|remove|revoke|block|suspend|withdraw|reject|cancel|discard|give up|log ?out|charge|overturn)/i;
 const VERBS = /^(approve|publish|confirm|pay|put|delete|remove|revoke|block|suspend|withdraw|reject|discard|charge|overturn|send|launch|give up|log ?out|restore|reset)\b/i;
 
@@ -24,17 +34,14 @@ function split(message: string): [string, string] {
   return [text, ""];
 }
 
-function Dialog({
-  kind,
-  message,
-  opts,
-  done,
-}: {
-  kind: "ask" | "text" | "tell";
+interface DialogProps<T> {
+  kind: DialogKind;
   message: string;
   opts: DialogOptions;
-  done: (v: any) => void;
-}) {
+  done: (v: T | undefined) => void;
+}
+
+function Dialog<T>({ kind, message, opts, done }: DialogProps<T>) {
   const [title, body] = opts.title ? [opts.title, String(message || "")] : split(message);
   const verb = (title.match(VERBS) || [])[0];
   const danger = opts.danger ?? DANGER.test(title);
@@ -50,15 +57,25 @@ function Dialog({
   const [value, setValue] = useState(opts.initial || "");
   const box = useRef<HTMLDivElement | null>(null);
   const ids = useRef(`dhd-${Math.random().toString(36).slice(2, 8)}`).current;
-  const finish = (v: any) => done(v);
-  const ok = () => finish(kind === "text" ? (opts.required && !value.trim() ? undefined : value) : true);
-  const no = () => finish(kind === "text" ? null : kind === "tell" ? true : false);
+  const ok = () => {
+    if (kind === "text") {
+      done(opts.required && !value.trim() ? undefined : (value as unknown as T));
+    } else {
+      done(true as unknown as T);
+    }
+  };
+
+  const no = () => {
+    if (kind === "text") done(null as unknown as T);
+    else if (kind === "tell") done(true as unknown as T);
+    else done(false as unknown as T);
+  };
 
   useEffect(() => {
     const el = box.current;
     if (!el) return undefined;
     const first = el.querySelector<HTMLElement>(
-      kind === "text" ? "textarea, input" : danger ? "[data-no]" : "[data-ok]",
+      kind === "text" ? "textarea, input" : danger ? "[data-no]" : "[data-ok]"
     );
     (first || el).focus();
     const onKey = (e: KeyboardEvent) => {
@@ -69,8 +86,8 @@ function Dialog({
       }
       if (e.key !== "Tab") return;
       const f = Array.from(
-        el.querySelectorAll<HTMLElement>("button, input, textarea, [tabindex]:not([tabindex='-1'])"),
-      ).filter((x: any) => !x.disabled);
+        el.querySelectorAll<HTMLElement>("button, input, textarea, [tabindex]:not([tabindex='-1'])")
+      ).filter((x) => !(x as HTMLButtonElement).disabled);
       if (!f.length) return;
       const [a, z] = [f[0], f[f.length - 1]];
       if (e.shiftKey && document.activeElement === a) {
@@ -83,7 +100,7 @@ function Dialog({
     };
     document.addEventListener("keydown", onKey, true);
     return () => document.removeEventListener("keydown", onKey, true);
-  }); // eslint-disable-line react-hooks/exhaustive-deps
+  });
 
   return (
     <div
@@ -144,7 +161,7 @@ function Dialog({
             className={`btn ${danger ? "btn-danger" : "btn-primary"}`}
             data-ok
             onClick={ok}
-            disabled={kind === "text" && opts.required && !value.trim()}
+            disabled={kind === "text" && Boolean(opts.required) && !value.trim()}
           >
             {okLabel}
           </button>
@@ -154,15 +171,15 @@ function Dialog({
   );
 }
 
-function open<T>(kind: "ask" | "text" | "tell", message: string, opts: DialogOptions = {}): Promise<T> {
-  return new Promise((resolve) => {
+function open<T>(kind: DialogKind, message: string, opts: DialogOptions = {}): Promise<T> {
+  return new Promise<T>((resolve) => {
     const back = document.activeElement as HTMLElement | null;
     const host = document.createElement("div");
     document.body.appendChild(host);
     document.body.classList.add("dh-noscroll");
     const root = createRoot(host);
-    const done = (v: any) => {
-      if (v === undefined) return;
+    const done = (v: T | undefined) => {
+      if (v === undefined) return; // required answer still empty
       root.unmount();
       host.remove();
       if (!document.querySelector(".dh-dialog-backdrop")) {
@@ -171,10 +188,15 @@ function open<T>(kind: "ask" | "text" | "tell", message: string, opts: DialogOpt
       if (back && typeof back.focus === "function") back.focus();
       resolve(v);
     };
-    root.render(<Dialog kind={kind} message={message} opts={opts} done={done} />);
+    root.render(<Dialog<T> kind={kind} message={message} opts={opts} done={done} />);
   });
 }
 
-export const ask = (message: string, opts?: DialogOptions) => open<boolean>("ask", message, opts);
-export const askText = (message: string, opts?: DialogOptions) => open<string | null>("text", message, opts);
-export const tell = (message: string, opts?: DialogOptions) => open<boolean>("tell", message, opts);
+export const ask = (message: string, opts?: DialogOptions): Promise<boolean> =>
+  open<boolean>("ask", message, opts);
+
+export const askText = (message: string, opts?: DialogOptions): Promise<string | null> =>
+  open<string | null>("text", message, opts);
+
+export const tell = (message: string, opts?: DialogOptions): Promise<boolean> =>
+  open<boolean>("tell", message, opts);

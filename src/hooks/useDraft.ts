@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { loadDraft, saveDraft, discardDraft, DraftRecord } from "../utils/drafts";
 
-export interface UseDraftOptions<T = any> {
+export interface UseDraftOptions<T> {
   kind: string;
   key?: string;
   data: T;
@@ -14,7 +14,7 @@ export interface UseDraftOptions<T = any> {
   delay?: number;
 }
 
-export interface DraftHandle<T = any> {
+export interface UseDraftReturn<T> {
   pending: DraftRecord<T> | null;
   ready: boolean;
   savedAt: string | null;
@@ -23,10 +23,14 @@ export interface DraftHandle<T = any> {
   clear: () => Promise<void>;
 }
 
+export type DraftHandle<T = Record<string, unknown>> = UseDraftReturn<T>;
+
 /**
  * Keep a form's unfinished work and offer to continue it.
+ * While a saved draft is waiting for Continue or Discard, nothing is saved,
+ * so an empty form never overwrites it.
  */
-export default function useDraft<T = any>({
+export default function useDraft<T extends Record<string, unknown>>({
   kind,
   key = "default",
   data,
@@ -37,7 +41,7 @@ export default function useDraft<T = any>({
   route = "",
   enabled = true,
   delay = 1200,
-}: UseDraftOptions<T>): DraftHandle<T> {
+}: UseDraftOptions<T>): UseDraftReturn<T> {
   const [pending, setPending] = useState<DraftRecord<T> | null>(null);
   const [ready, setReady] = useState(false);
   const [savedAt, setSavedAt] = useState<string | null>(null);
@@ -59,7 +63,7 @@ export default function useDraft<T = any>({
       new URLSearchParams(window.location.search).get("resume") === "1";
     loadDraft<T>(kind, key).then((d) => {
       if (!live) return;
-      if (d && d.data && Object.keys(d.data as Record<string, any>).length) {
+      if (d && d.data && Object.keys(d.data).length) {
         if (auto) {
           applyRef.current(d.data, d);
           setSavedAt(d.updatedAt);
@@ -84,14 +88,15 @@ export default function useDraft<T = any>({
     if (!enabled || !ready || done.current || isEmpty) return undefined;
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
-      saveDraft({ kind, key, title, step, route, data }).then(() =>
-        setSavedAt(new Date().toISOString()),
+      saveDraft<T>({ kind, key, title, step, route, data }).then(() =>
+        setSavedAt(new Date().toISOString())
       );
     }, delay);
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [json, ready, isEmpty, enabled]); // eslint-disable-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [json, ready, isEmpty, enabled]);
 
   const resume = useCallback(() => {
     if (pending) {

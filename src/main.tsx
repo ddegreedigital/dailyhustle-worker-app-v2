@@ -7,6 +7,7 @@ import { BrowserRouter } from "react-router-dom";
 import "./services/fetchInterceptor";
 
 import App from "./App";
+import DialogGuard from "./components/DialogGuard";
 
 //  Correct import for your context
 // Use default import, NOT `{ AppDataProvider }`

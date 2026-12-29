@@ -5,6 +5,26 @@ import { Link } from "react-router-dom";
 import { getTransactions } from "../../services/services";
 import { DATE_PRESETS, inDateRange } from "../../utils/listView";
 
+interface TransactionItem {
+  _id: string;
+  reference?: string;
+  date?: string;
+  createdAt?: string;
+  type?: string;
+  amount: number;
+  description?: string;
+  status?: string;
+  metadata?: {
+    fees?: number;
+  };
+}
+
+interface TransactionMeta {
+  page?: number;
+  pages?: number;
+  total?: number;
+}
+
 function txStatusBadge(status?: string) {
   const s = String(status || "success").toLowerCase();
   if (s === "success" || s === "completed" || s === "approved") return ["Successful", "bd ok"];
@@ -15,31 +35,22 @@ function txStatusBadge(status?: string) {
 export default function Transactions() {
   const { recordTaskHistory } = useAppData();
 
-  const [transactions, setTransactions] = useState<any[]>([]);
+  const [transactions, setTransactions] = useState<TransactionItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [metadata, setMetadata] = useState<{
-    page?: number;
-    pages?: number;
-    total?: number;
-    [key: string]: unknown;
-  }>({});
+  const [metadata, setMetadata] = useState<TransactionMeta>({});
   const [filter, setFilter] = useState("all");
   const [dateFilter, setDateFilter] = useState("");
-  const [selectedTransaction, setSelectedTransaction] = useState<any>(null);
+  const [selectedTransaction, setSelectedTransaction] = useState<TransactionItem | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [search, setSearch] = useState("");
   const itemsPerPage = 10;
-
-  useEffect(() => {
-    fetchTransactions();
-  }, [currentPage, search]);
 
   const fetchTransactions = async () => {
     try {
       setLoading(true);
       const response = await getTransactions(currentPage, itemsPerPage, "-1", search);
-      setTransactions(response.data.data.data || []);
-      setMetadata(response.data.data.metadata || {});
+      setTransactions((response.data?.data?.data || []) as TransactionItem[]);
+      setMetadata((response.data?.data?.metadata || {}) as TransactionMeta);
     } catch {
       toast.error("Failed to load transactions");
     } finally {
@@ -47,18 +58,23 @@ export default function Transactions() {
     }
   };
 
+  useEffect(() => {
+    fetchTransactions();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentPage, search]);
+
   const filteredTransactions = transactions.filter(
     (t) =>
-      (filter === "all" || t.type.toLowerCase() === filter.toLowerCase()) &&
+      (filter === "all" || String(t.type || "").toLowerCase() === filter.toLowerCase()) &&
       inDateRange(t.date || t.createdAt, dateFilter)
   );
 
-  const openModal = (tx: any) => {
+  const openModal = (tx: TransactionItem) => {
     setSelectedTransaction(tx);
     recordTaskHistory(
       "transactions",
       "opened_details",
-      `Viewed transaction ${tx.reference}`
+      `Viewed transaction ${tx.reference || ""}`
     );
   };
 
@@ -101,7 +117,7 @@ export default function Transactions() {
                 aria-pressed={filter === type}
                 onClick={() => setFilter(type)}
               >
-                {type === "all" ? "All" : type}
+                {type === "all" ? "All" : type === "Credit" ? "Money in" : "Money out"}
               </button>
             ))}
           </div>
@@ -259,7 +275,7 @@ export default function Transactions() {
                   </span>
                 </dd>
                 <dt>Date</dt>
-                <dd>{new Date(selectedTransaction.createdAt).toLocaleString()}</dd>
+                <dd>{new Date(selectedTransaction.createdAt || selectedTransaction.date || 0).toLocaleString()}</dd>
                 <dt>Description</dt>
                 <dd>
                   {(selectedTransaction.description || "")

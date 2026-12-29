@@ -8,16 +8,16 @@ export interface ReviewTaskLike {
   category?: string;
   review_type?: string;
   review_info?: {
-    reviews?: number;
     left?: number;
+    reviews?: number;
     one_per_worker?: boolean;
   };
 }
 
-export const isClosedReview = (t?: ReviewTaskLike | null): boolean =>
+export const isClosedReview = (t: ReviewTaskLike | null | undefined): boolean =>
   String(t?.review_type || "").toUpperCase() === "CLOSED";
 
-export function reviewLabel(t?: ReviewTaskLike | null): string | null {
+export function reviewLabel(t: ReviewTaskLike | null | undefined): string | null {
   if (!t || (t.category !== "Review" && !t.review_type)) return null;
   if (!isClosedReview(t)) return "Open · write your own review";
   const i = t.review_info;

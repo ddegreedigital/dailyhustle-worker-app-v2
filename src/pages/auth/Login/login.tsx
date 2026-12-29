@@ -35,8 +35,8 @@ const Login = () => {
   const handleGoogleLogin = async () => {
     setLoading(true);
     try {
-      const { token } = await signInWithGoogle();
-      const res = await oauthLogin({ firebase_token: token });
+      const { provider, token } = await signInWithGoogle();
+      const res = await oauthLogin({ provider, token });
       if (res.data?.data || res.data?.status === 200) {
         localStorage.removeItem("userToken");
         localStorage.setItem("userLoggedIn", "true");
@@ -46,7 +46,7 @@ const Login = () => {
       }
     } catch (error) {
       console.error('Google login error:', error);
-      toast.error('Google login failed');
+      toast.error(error?.response?.data?.message || 'Google login failed');
     } finally {
       setLoading(false);
     }
@@ -55,8 +55,8 @@ const Login = () => {
   const handleFacebookLogin = async () => {
     setLoading(true);
     try {
-      const { token } = await signInWithFacebook();
-      const res = await oauthLogin({ firebase_token: token });
+      const { provider, token } = await signInWithFacebook();
+      const res = await oauthLogin({ provider, token });
       if (res.data?.data || res.data?.status === 200) {
         localStorage.removeItem("userToken");
         localStorage.setItem("userLoggedIn", "true");
@@ -66,7 +66,7 @@ const Login = () => {
       }
     } catch (error) {
       console.error('Facebook login error:', error);
-      toast.error('Facebook login failed');
+      toast.error(error?.response?.data?.message || 'Facebook login failed');
     } finally {
       setLoading(false);
     }

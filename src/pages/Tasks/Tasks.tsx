@@ -27,11 +27,11 @@ export default function Tasks() {
   );
   const [filteredTasks, setFilteredTasks] = useState<any[]>([]);
   const [selectedCat, setSelectedCat] = useState("All");
+  const [query, setQuery] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [selectedTask, setSelectedTask] = useState<any>(null);
   const [showEditModal, setShowEditModal] = useState(false);
   const [page, setPage] = useState(1);
-  const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
   const [pendingApplyId, setPendingApplyId] = useState<string | null>(null);
   const perPage = 9;
