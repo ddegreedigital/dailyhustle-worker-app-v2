@@ -163,5 +163,3 @@ export default function DialogGuard() {
 
   return null;
 }
-  return null;
-}

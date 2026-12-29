@@ -194,6 +194,7 @@ export default function TaskDetails() {
           const data = await res.json();
           setReviewText(stripNumbering(data?.data?.closed_review_option || ""));
           setReviewTextNote(res.ok ? "" : data?.message || "Your review text isn't available right now.");
+        } catch (error) {
           console.error("Failed to fetch review text", error);
           setReviewTextNote("Couldn't load your review text. Check your connection and refresh.");
         }

@@ -3,8 +3,6 @@ import { Link } from "react-router-dom";
 import api from "../../services/api";
 import { ListTools } from "../../components/common/ListTools";
 import { useList } from "../../utils/listView";
-import { ListTools } from "../../components/common/ListTools";
-import { useList } from "../../utils/listView";
 import type { ApiErrorShape } from "../../types";
 
 interface PortfolioItem {

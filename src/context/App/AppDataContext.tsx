@@ -11,7 +11,6 @@ import {
   submitTask,
 } from "../../services/services";
 import api, { setSessionExpiryHandler } from "../../services/api";
-import { clearLocalDrafts, keepDraftsThrough } from "../../utils/drafts";
 import { setFetchSessionExpiryHandler } from "../../services/fetchInterceptor";
 import { AppDataContext } from "../../hooks/AppDataContext";
 import { clearLocalDrafts, keepDraftsThrough, setDraftAccountId } from "../../utils/drafts";

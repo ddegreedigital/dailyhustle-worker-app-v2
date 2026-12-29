@@ -4,7 +4,6 @@ import React, { useState, useRef, useEffect, useMemo } from "react";
 import { useTheme } from "../../hooks/useThemeContext";
 import { useAppData } from "../../hooks/AppDataContext";
 import { toast } from "react-toastify";
-import { ask } from "../../utils/dialog";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   uploadImage,

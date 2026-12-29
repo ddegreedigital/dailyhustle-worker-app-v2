@@ -41,7 +41,6 @@ export default function Referrals() {
   const { userData, addNotification, recordTaskHistory } = useAppData();
 
   const [copied, setCopied] = useState(false);
-  const [view, setView] = useViewMode("worker.referrals");
   const [copying, setCopying] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [referralData, setReferralData] = useState<{
@@ -52,6 +51,7 @@ export default function Referrals() {
   const [searchTerm, setSearchTerm] = useState("");
   const [refDate, setRefDate] = useState("");
   const [refEarned, setRefEarned] = useState("");
+  const [refSort] = useState<"new" | "old" | "earn">("new");
   const [stats, setStats] = useState({
     total_referrals: 0,
     total_referral_earnings: 0,

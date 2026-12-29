@@ -86,4 +86,3 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
 import "./pwa";
 import "./styles/tokens.css";
 import "./styles/prototype.css";
-import DialogGuard from "./components/DialogGuard";
